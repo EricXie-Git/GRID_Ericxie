@@ -1,0 +1,536 @@
+2026-11-29 10:02:24 - INFO - Training/Testing parameters: Namespace(seed=21, dropout=0.3, dataset='twitter', batch_size=32, max_len=200, max_epochs=30, print_steps=10, learning_rate=0.001, weight_decay=0.0001, clustering=True, grouping_space='hyperbolic', group_temperature=0.1, group_loss_weight=0.0, group_max_iter=2, group_sep_weight=0.1, group_pref_weight=0.0, group_sep_scale=0.5, group_pref_ratio=2.0, group_diagnostics=True, bpr_margin=0.5, neg_num=100, gnn_type='lorentz_lightgcn', n_heads=6, group_num=20, deterministic_eval=True, patience=5, early_stop_after_warmup=True, selection_split='val', saved_model_path='checkpoint/', ckpt_file='checkpoint/model_.bin', save_checkpoint=False, load_checkpoint=None, best_score=0.0, metric_k=[50, 100], epsilon=0.3, user_num=12628, dim=128, n_warmup_steps=500, gnn_layers=2, cascade_path_train='dataset/twitter/cascade_train_neg.json', cascade_path_valid='dataset/twitter/cascade_val.json', cascade_path_test='dataset/twitter/cascade_test.json', graph_path='dataset/twitter/graph.pt', device='cuda', n_gpu=1)
+
+[ Training Epoch 0 ]
+2026-11-29 10:02:26 - INFO - Epoch 0 step 10 eta 00:03:30: loss 8.057
+2026-11-29 10:02:26 - INFO - Epoch 0 step 20 eta 00:02:18: loss 8.057
+2026-11-29 10:02:26 - INFO - Epoch 0 step 30 eta 00:01:53: loss 8.055
+2026-11-29 10:02:27 - INFO - Epoch 0 step 40 eta 00:01:40: loss 8.052
+2026-11-29 10:02:27 - INFO - Epoch 0 step 50 eta 00:01:33: loss 8.051
+2026-11-29 10:02:27 - INFO - Epoch 0 step 60 eta 00:01:28: loss 8.048
+ Grouping: occupied/cascade=6.78, mean_max_assignment=0.0528, mean_radius=0.1058
+ Grouping first/final: max_assignment=0.08272/0.05264, center_distance=0.85358/0.00025
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.00378760
+ recall@100: 0.00646920
+ ndcg@50: 0.00205414
+ ndcg@100: 0.00288780
+ --> Save Model <-- 
+
+[ Training Epoch 1 ]
+2026-11-29 10:02:28 - INFO - Epoch 1 step 70 eta 00:01:30: loss 8.015
+2026-11-29 10:02:28 - INFO - Epoch 1 step 80 eta 00:01:27: loss 8.004
+2026-11-29 10:02:29 - INFO - Epoch 1 step 90 eta 00:01:25: loss 7.993
+2026-11-29 10:02:29 - INFO - Epoch 1 step 100 eta 00:01:23: loss 7.981
+2026-11-29 10:02:29 - INFO - Epoch 1 step 110 eta 00:01:21: loss 7.967
+2026-11-29 10:02:30 - INFO - Epoch 1 step 120 eta 00:01:19: loss 7.953
+2026-11-29 10:02:30 - INFO - Epoch 1 step 130 eta 00:01:18: loss 7.937
+ Grouping: occupied/cascade=6.84, mean_max_assignment=0.0528, mean_radius=0.1095
+ Grouping first/final: max_assignment=0.08610/0.05264, center_distance=0.87635/0.00027
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.01223919
+ recall@100: 0.01855668
+ ndcg@50: 0.00502866
+ ndcg@100: 0.00718183
+ --> Save Model <-- 
+
+[ Training Epoch 2 ]
+2026-11-29 10:02:31 - INFO - Epoch 2 step 140 eta 00:01:19: loss 7.755
+2026-11-29 10:02:31 - INFO - Epoch 2 step 150 eta 00:01:18: loss 7.723
+2026-11-29 10:02:32 - INFO - Epoch 2 step 160 eta 00:01:17: loss 7.688
+2026-11-29 10:02:32 - INFO - Epoch 2 step 170 eta 00:01:16: loss 7.652
+2026-11-29 10:02:32 - INFO - Epoch 2 step 180 eta 00:01:15: loss 7.609
+2026-11-29 10:02:33 - INFO - Epoch 2 step 190 eta 00:01:14: loss 7.569
+ Grouping: occupied/cascade=6.85, mean_max_assignment=0.0528, mean_radius=0.1239
+ Grouping first/final: max_assignment=0.09574/0.05264, center_distance=0.91157/0.00031
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02036827
+ recall@100: 0.02924204
+ ndcg@50: 0.00855031
+ ndcg@100: 0.01139716
+ --> Save Model <-- 
+
+[ Training Epoch 3 ]
+2026-11-29 10:02:33 - INFO - Epoch 3 step 200 eta 00:01:14: loss 7.134
+2026-11-29 10:02:33 - INFO - Epoch 3 step 210 eta 00:01:13: loss 7.090
+2026-11-29 10:02:34 - INFO - Epoch 3 step 220 eta 00:01:12: loss 7.027
+2026-11-29 10:02:34 - INFO - Epoch 3 step 230 eta 00:01:11: loss 6.973
+2026-11-29 10:02:34 - INFO - Epoch 3 step 240 eta 00:01:10: loss 6.912
+2026-11-29 10:02:35 - INFO - Epoch 3 step 250 eta 00:01:09: loss 6.844
+2026-11-29 10:02:35 - INFO - Epoch 3 step 260 eta 00:01:08: loss 6.778
+ Grouping: occupied/cascade=6.76, mean_max_assignment=0.0529, mean_radius=0.1477
+ Grouping first/final: max_assignment=0.10814/0.05265, center_distance=0.95509/0.00039
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02240725
+ recall@100: 0.03280936
+ ndcg@50: 0.01228740
+ ndcg@100: 0.01582755
+ --> Save Model <-- 
+
+[ Training Epoch 4 ]
+2026-11-29 10:02:36 - INFO - Epoch 4 step 270 eta 00:01:09: loss 6.181
+2026-11-29 10:02:36 - INFO - Epoch 4 step 280 eta 00:01:08: loss 6.154
+2026-11-29 10:02:37 - INFO - Epoch 4 step 290 eta 00:01:08: loss 6.116
+2026-11-29 10:02:37 - INFO - Epoch 4 step 300 eta 00:01:07: loss 6.077
+2026-11-29 10:02:37 - INFO - Epoch 4 step 310 eta 00:01:06: loss 6.042
+2026-11-29 10:02:38 - INFO - Epoch 4 step 320 eta 00:01:06: loss 6.009
+ Grouping: occupied/cascade=6.64, mean_max_assignment=0.0530, mean_radius=0.1673
+ Grouping first/final: max_assignment=0.17121/0.05265, center_distance=1.01102/0.00056
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02251633
+ recall@100: 0.03418231
+ ndcg@50: 0.01100830
+ ndcg@100: 0.01518524
+ --> No improvement for 0 epochs <-- 
+
+[ Training Epoch 5 ]
+2026-11-29 10:02:38 - INFO - Epoch 5 step 330 eta 00:01:06: loss 5.612
+2026-11-29 10:02:38 - INFO - Epoch 5 step 340 eta 00:01:05: loss 5.572
+2026-11-29 10:02:39 - INFO - Epoch 5 step 350 eta 00:01:04: loss 5.553
+2026-11-29 10:02:39 - INFO - Epoch 5 step 360 eta 00:01:04: loss 5.538
+2026-11-29 10:02:39 - INFO - Epoch 5 step 370 eta 00:01:03: loss 5.530
+2026-11-29 10:02:40 - INFO - Epoch 5 step 380 eta 00:01:02: loss 5.531
+2026-11-29 10:02:40 - INFO - Epoch 5 step 390 eta 00:01:02: loss 5.532
+ Grouping: occupied/cascade=6.57, mean_max_assignment=0.0535, mean_radius=0.1882
+ Grouping first/final: max_assignment=0.33189/0.05269, center_distance=1.08009/0.00101
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02503168
+ recall@100: 0.03508889
+ ndcg@50: 0.01038774
+ ndcg@100: 0.01378206
+ --> Save Model <-- 
+
+[ Training Epoch 6 ]
+2026-11-29 10:02:41 - INFO - Epoch 6 step 400 eta 00:01:02: loss 5.287
+2026-11-29 10:02:41 - INFO - Epoch 6 step 410 eta 00:01:01: loss 5.283
+2026-11-29 10:02:41 - INFO - Epoch 6 step 420 eta 00:01:01: loss 5.268
+2026-11-29 10:02:42 - INFO - Epoch 6 step 430 eta 00:01:00: loss 5.273
+2026-11-29 10:02:42 - INFO - Epoch 6 step 440 eta 00:00:59: loss 5.285
+2026-11-29 10:02:42 - INFO - Epoch 6 step 450 eta 00:00:59: loss 5.292
+ Grouping: occupied/cascade=6.22, mean_max_assignment=0.0570, mean_radius=0.2327
+ Grouping first/final: max_assignment=0.40522/0.05354, center_distance=1.18137/0.00355
+ Group preference: ratio_target_met=20/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02263084
+ recall@100: 0.03255621
+ ndcg@50: 0.00947759
+ ndcg@100: 0.01261189
+ --> No improvement for 0 epochs <-- 
+
+[ Training Epoch 7 ]
+2026-11-29 10:02:43 - INFO - Epoch 7 step 460 eta 00:00:59: loss 5.137
+2026-11-29 10:02:43 - INFO - Epoch 7 step 470 eta 00:00:58: loss 5.130
+2026-11-29 10:02:43 - INFO - Epoch 7 step 480 eta 00:00:57: loss 5.116
+2026-11-29 10:02:44 - INFO - Epoch 7 step 490 eta 00:00:57: loss 5.124
+2026-11-29 10:02:44 - INFO - Epoch 7 step 500 eta 00:00:56: loss 5.132
+2026-11-29 10:02:44 - INFO - Epoch 7 step 510 eta 00:00:55: loss 5.139
+2026-11-29 10:02:45 - INFO - Epoch 7 step 520 eta 00:00:55: loss 5.140
+ Grouping: occupied/cascade=6.52, mean_max_assignment=0.0721, mean_radius=0.2650
+ Grouping first/final: max_assignment=0.47197/0.06330, center_distance=1.31307/0.01637
+ Group preference: ratio_target_met=99/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.02203560
+ recall@100: 0.04842943
+ ndcg@50: 0.01065314
+ ndcg@100: 0.01735093
+ --> Save Model <-- 
+
+[ Training Epoch 8 ]
+2026-11-29 10:02:45 - INFO - Epoch 8 step 530 eta 00:00:55: loss 4.896
+2026-11-29 10:02:46 - INFO - Epoch 8 step 540 eta 00:00:54: loss 4.891
+2026-11-29 10:02:46 - INFO - Epoch 8 step 550 eta 00:00:54: loss 4.887
+2026-11-29 10:02:46 - INFO - Epoch 8 step 560 eta 00:00:53: loss 4.886
+2026-11-29 10:02:47 - INFO - Epoch 8 step 570 eta 00:00:53: loss 4.890
+2026-11-29 10:02:47 - INFO - Epoch 8 step 580 eta 00:00:52: loss 4.895
+ Grouping: occupied/cascade=6.70, mean_max_assignment=0.0741, mean_radius=0.2583
+ Grouping first/final: max_assignment=0.38583/0.06369, center_distance=1.34415/0.01891
+ Group preference: ratio_target_met=110/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.03756379
+ recall@100: 0.06680225
+ ndcg@50: 0.01740877
+ ndcg@100: 0.02420552
+ --> Save Model <-- 
+
+[ Training Epoch 9 ]
+2026-11-29 10:02:48 - INFO - Epoch 9 step 590 eta 00:00:52: loss 4.549
+2026-11-29 10:02:48 - INFO - Epoch 9 step 600 eta 00:00:52: loss 4.560
+2026-11-29 10:02:48 - INFO - Epoch 9 step 610 eta 00:00:51: loss 4.554
+2026-11-29 10:02:49 - INFO - Epoch 9 step 620 eta 00:00:51: loss 4.560
+2026-11-29 10:02:49 - INFO - Epoch 9 step 630 eta 00:00:50: loss 4.555
+2026-11-29 10:02:49 - INFO - Epoch 9 step 640 eta 00:00:50: loss 4.546
+2026-11-29 10:02:50 - INFO - Epoch 9 step 650 eta 00:00:50: loss 4.542
+ Grouping: occupied/cascade=6.79, mean_max_assignment=0.0687, mean_radius=0.2496
+ Grouping first/final: max_assignment=0.34468/0.06001, center_distance=1.28078/0.01524
+ Group preference: ratio_target_met=80/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.06203781
+ recall@100: 0.08430553
+ ndcg@50: 0.03268366
+ ndcg@100: 0.03818970
+ --> Save Model <-- 
+
+[ Training Epoch 10 ]
+2026-11-29 10:02:50 - INFO - Epoch 10 step 660 eta 00:00:49: loss 4.206
+2026-11-29 10:02:51 - INFO - Epoch 10 step 670 eta 00:00:49: loss 4.177
+2026-11-29 10:02:51 - INFO - Epoch 10 step 680 eta 00:00:49: loss 4.163
+2026-11-29 10:02:51 - INFO - Epoch 10 step 690 eta 00:00:48: loss 4.139
+2026-11-29 10:02:52 - INFO - Epoch 10 step 700 eta 00:00:48: loss 4.127
+2026-11-29 10:02:52 - INFO - Epoch 10 step 710 eta 00:00:47: loss 4.109
+ Grouping: occupied/cascade=6.79, mean_max_assignment=0.0646, mean_radius=0.2450
+ Grouping first/final: max_assignment=0.28712/0.05732, center_distance=1.20104/0.01227
+ Group preference: ratio_target_met=21/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.09770074
+ recall@100: 0.12919840
+ ndcg@50: 0.05574939
+ ndcg@100: 0.06388116
+ --> Save Model <-- 
+
+[ Training Epoch 11 ]
+2026-11-29 10:02:52 - INFO - Epoch 11 step 720 eta 00:00:47: loss 3.739
+2026-11-29 10:02:53 - INFO - Epoch 11 step 730 eta 00:00:47: loss 3.681
+2026-11-29 10:02:53 - INFO - Epoch 11 step 740 eta 00:00:46: loss 3.672
+2026-11-29 10:02:53 - INFO - Epoch 11 step 750 eta 00:00:46: loss 3.633
+2026-11-29 10:02:54 - INFO - Epoch 11 step 760 eta 00:00:45: loss 3.637
+2026-11-29 10:02:54 - INFO - Epoch 11 step 770 eta 00:00:45: loss 3.614
+2026-11-29 10:02:55 - INFO - Epoch 11 step 780 eta 00:00:44: loss 3.617
+ Grouping: occupied/cascade=6.71, mean_max_assignment=0.0609, mean_radius=0.2429
+ Grouping first/final: max_assignment=0.27795/0.05563, center_distance=1.10557/0.00968
+ Group preference: ratio_target_met=3/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.14423077
+ recall@100: 0.17726442
+ ndcg@50: 0.09223945
+ ndcg@100: 0.10193744
+ --> Save Model <-- 
+
+[ Training Epoch 12 ]
+2026-11-29 10:02:55 - INFO - Epoch 12 step 790 eta 00:00:44: loss 3.227
+2026-11-29 10:02:55 - INFO - Epoch 12 step 800 eta 00:00:44: loss 3.180
+2026-11-29 10:02:56 - INFO - Epoch 12 step 810 eta 00:00:43: loss 3.157
+2026-11-29 10:02:56 - INFO - Epoch 12 step 820 eta 00:00:43: loss 3.156
+2026-11-29 10:02:56 - INFO - Epoch 12 step 830 eta 00:00:42: loss 3.154
+2026-11-29 10:02:57 - INFO - Epoch 12 step 840 eta 00:00:42: loss 3.136
+ Grouping: occupied/cascade=6.67, mean_max_assignment=0.0581, mean_radius=0.2419
+ Grouping first/final: max_assignment=0.30365/0.05425, center_distance=1.02013/0.00726
+ Group preference: ratio_target_met=1/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.16857950
+ recall@100: 0.20261891
+ ndcg@50: 0.11861961
+ ndcg@100: 0.12997095
+ --> Save Model <-- 
+
+[ Training Epoch 13 ]
+2026-11-29 10:02:57 - INFO - Epoch 13 step 850 eta 00:00:42: loss 2.765
+2026-11-29 10:02:58 - INFO - Epoch 13 step 860 eta 00:00:41: loss 2.715
+2026-11-29 10:02:58 - INFO - Epoch 13 step 870 eta 00:00:41: loss 2.691
+2026-11-29 10:02:58 - INFO - Epoch 13 step 880 eta 00:00:41: loss 2.673
+2026-11-29 10:02:59 - INFO - Epoch 13 step 890 eta 00:00:40: loss 2.678
+2026-11-29 10:02:59 - INFO - Epoch 13 step 900 eta 00:00:40: loss 2.682
+2026-11-29 10:02:59 - INFO - Epoch 13 step 910 eta 00:00:39: loss 2.676
+ Grouping: occupied/cascade=6.67, mean_max_assignment=0.0561, mean_radius=0.2418
+ Grouping first/final: max_assignment=0.34417/0.05347, center_distance=0.93667/0.00585
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.18779130
+ recall@100: 0.22934084
+ ndcg@50: 0.13905339
+ ndcg@100: 0.15305477
+ --> Save Model <-- 
+
+[ Training Epoch 14 ]
+2026-11-29 10:03:00 - INFO - Epoch 14 step 920 eta 00:00:39: loss 2.320
+2026-11-29 10:03:00 - INFO - Epoch 14 step 930 eta 00:00:39: loss 2.308
+2026-11-29 10:03:01 - INFO - Epoch 14 step 940 eta 00:00:38: loss 2.301
+2026-11-29 10:03:01 - INFO - Epoch 14 step 950 eta 00:00:38: loss 2.275
+2026-11-29 10:03:01 - INFO - Epoch 14 step 960 eta 00:00:37: loss 2.261
+2026-11-29 10:03:02 - INFO - Epoch 14 step 970 eta 00:00:37: loss 2.265
+ Grouping: occupied/cascade=6.64, mean_max_assignment=0.0554, mean_radius=0.2417
+ Grouping first/final: max_assignment=0.32890/0.05324, center_distance=0.86716/0.00530
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.20657034
+ recall@100: 0.24556731
+ ndcg@50: 0.15631545
+ ndcg@100: 0.16965331
+ --> Save Model <-- 
+
+[ Training Epoch 15 ]
+2026-11-29 10:03:02 - INFO - Epoch 15 step 980 eta 00:00:37: loss 2.016
+2026-11-29 10:03:02 - INFO - Epoch 15 step 990 eta 00:00:36: loss 1.963
+2026-11-29 10:03:03 - INFO - Epoch 15 step 1000 eta 00:00:36: loss 1.952
+2026-11-29 10:03:03 - INFO - Epoch 15 step 1010 eta 00:00:35: loss 1.931
+2026-11-29 10:03:03 - INFO - Epoch 15 step 1020 eta 00:00:35: loss 1.917
+2026-11-29 10:03:04 - INFO - Epoch 15 step 1030 eta 00:00:34: loss 1.908
+2026-11-29 10:03:04 - INFO - Epoch 15 step 1040 eta 00:00:34: loss 1.893
+ Grouping: occupied/cascade=6.58, mean_max_assignment=0.0549, mean_radius=0.2416
+ Grouping first/final: max_assignment=0.30405/0.05312, center_distance=0.80464/0.00494
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.21385023
+ recall@100: 0.24964343
+ ndcg@50: 0.16068043
+ ndcg@100: 0.17366962
+ --> Save Model <-- 
+
+[ Training Epoch 16 ]
+2026-11-29 10:03:05 - INFO - Epoch 16 step 1050 eta 00:00:34: loss 1.568
+2026-11-29 10:03:05 - INFO - Epoch 16 step 1060 eta 00:00:33: loss 1.558
+2026-11-29 10:03:05 - INFO - Epoch 16 step 1070 eta 00:00:33: loss 1.582
+2026-11-29 10:03:06 - INFO - Epoch 16 step 1080 eta 00:00:33: loss 1.580
+2026-11-29 10:03:06 - INFO - Epoch 16 step 1090 eta 00:00:32: loss 1.583
+2026-11-29 10:03:06 - INFO - Epoch 16 step 1100 eta 00:00:32: loss 1.574
+ Grouping: occupied/cascade=6.60, mean_max_assignment=0.0546, mean_radius=0.2413
+ Grouping first/final: max_assignment=0.27564/0.05305, center_distance=0.75592/0.00470
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.22570859
+ recall@100: 0.26069039
+ ndcg@50: 0.16902736
+ ndcg@100: 0.18180442
+ --> Save Model <-- 
+
+[ Training Epoch 17 ]
+2026-11-29 10:03:07 - INFO - Epoch 17 step 1110 eta 00:00:31: loss 1.367
+2026-11-29 10:03:07 - INFO - Epoch 17 step 1120 eta 00:00:31: loss 1.340
+2026-11-29 10:03:07 - INFO - Epoch 17 step 1130 eta 00:00:31: loss 1.331
+2026-11-29 10:03:08 - INFO - Epoch 17 step 1140 eta 00:00:30: loss 1.325
+2026-11-29 10:03:08 - INFO - Epoch 17 step 1150 eta 00:00:30: loss 1.319
+2026-11-29 10:03:08 - INFO - Epoch 17 step 1160 eta 00:00:29: loss 1.318
+2026-11-29 10:03:09 - INFO - Epoch 17 step 1170 eta 00:00:29: loss 1.311
+ Grouping: occupied/cascade=6.56, mean_max_assignment=0.0544, mean_radius=0.2413
+ Grouping first/final: max_assignment=0.24941/0.05301, center_distance=0.71389/0.00445
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.22854933
+ recall@100: 0.26434204
+ ndcg@50: 0.17510282
+ ndcg@100: 0.18800181
+ --> Save Model <-- 
+
+[ Training Epoch 18 ]
+2026-11-29 10:03:09 - INFO - Epoch 18 step 1180 eta 00:00:29: loss 1.062
+2026-11-29 10:03:10 - INFO - Epoch 18 step 1190 eta 00:00:28: loss 1.073
+2026-11-29 10:03:10 - INFO - Epoch 18 step 1200 eta 00:00:28: loss 1.090
+2026-11-29 10:03:10 - INFO - Epoch 18 step 1210 eta 00:00:27: loss 1.093
+2026-11-29 10:03:11 - INFO - Epoch 18 step 1220 eta 00:00:27: loss 1.095
+2026-11-29 10:03:11 - INFO - Epoch 18 step 1230 eta 00:00:27: loss 1.094
+ Grouping: occupied/cascade=6.58, mean_max_assignment=0.0543, mean_radius=0.2411
+ Grouping first/final: max_assignment=0.23288/0.05299, center_distance=0.67932/0.00427
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.22851764
+ recall@100: 0.26377836
+ ndcg@50: 0.17821464
+ ndcg@100: 0.19118197
+ --> Save Model <-- 
+
+[ Training Epoch 19 ]
+2026-11-29 10:03:11 - INFO - Epoch 19 step 1240 eta 00:00:26: loss 0.892
+2026-11-29 10:03:12 - INFO - Epoch 19 step 1250 eta 00:00:26: loss 0.908
+2026-11-29 10:03:12 - INFO - Epoch 19 step 1260 eta 00:00:25: loss 0.930
+2026-11-29 10:03:12 - INFO - Epoch 19 step 1270 eta 00:00:25: loss 0.923
+2026-11-29 10:03:13 - INFO - Epoch 19 step 1280 eta 00:00:25: loss 0.924
+2026-11-29 10:03:13 - INFO - Epoch 19 step 1290 eta 00:00:24: loss 0.917
+2026-11-29 10:03:13 - INFO - Epoch 19 step 1300 eta 00:00:24: loss 0.913
+ Grouping: occupied/cascade=6.65, mean_max_assignment=0.0542, mean_radius=0.2410
+ Grouping first/final: max_assignment=0.22041/0.05297, center_distance=0.65286/0.00414
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.23378541
+ recall@100: 0.26862434
+ ndcg@50: 0.17973389
+ ndcg@100: 0.19253819
+ --> Save Model <-- 
+
+[ Training Epoch 20 ]
+2026-11-29 10:03:14 - INFO - Epoch 20 step 1310 eta 00:00:24: loss 0.754
+2026-11-29 10:03:14 - INFO - Epoch 20 step 1320 eta 00:00:23: loss 0.785
+2026-11-29 10:03:15 - INFO - Epoch 20 step 1330 eta 00:00:23: loss 0.781
+2026-11-29 10:03:15 - INFO - Epoch 20 step 1340 eta 00:00:22: loss 0.784
+2026-11-29 10:03:15 - INFO - Epoch 20 step 1350 eta 00:00:22: loss 0.777
+2026-11-29 10:03:15 - INFO - Epoch 20 step 1360 eta 00:00:22: loss 0.782
+ Grouping: occupied/cascade=6.59, mean_max_assignment=0.0541, mean_radius=0.2408
+ Grouping first/final: max_assignment=0.20738/0.05295, center_distance=0.63215/0.00402
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.23485860
+ recall@100: 0.27121836
+ ndcg@50: 0.17988145
+ ndcg@100: 0.19277203
+ --> Save Model <-- 
+
+[ Training Epoch 21 ]
+2026-11-29 10:03:16 - INFO - Epoch 21 step 1370 eta 00:00:21: loss 0.732
+2026-11-29 10:03:16 - INFO - Epoch 21 step 1380 eta 00:00:21: loss 0.697
+2026-11-29 10:03:17 - INFO - Epoch 21 step 1390 eta 00:00:20: loss 0.685
+2026-11-29 10:03:17 - INFO - Epoch 21 step 1400 eta 00:00:20: loss 0.677
+2026-11-29 10:03:17 - INFO - Epoch 21 step 1410 eta 00:00:20: loss 0.674
+2026-11-29 10:03:18 - INFO - Epoch 21 step 1420 eta 00:00:19: loss 0.676
+2026-11-29 10:03:18 - INFO - Epoch 21 step 1430 eta 00:00:19: loss 0.677
+ Grouping: occupied/cascade=6.58, mean_max_assignment=0.0540, mean_radius=0.2405
+ Grouping first/final: max_assignment=0.20149/0.05294, center_distance=0.61486/0.00391
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.23894788
+ recall@100: 0.27484840
+ ndcg@50: 0.18441686
+ ndcg@100: 0.19738877
+ --> Save Model <-- 
+
+[ Training Epoch 22 ]
+2026-11-29 10:03:18 - INFO - Epoch 22 step 1440 eta 00:00:19: loss 0.605
+2026-11-29 10:03:19 - INFO - Epoch 22 step 1450 eta 00:00:18: loss 0.598
+2026-11-29 10:03:19 - INFO - Epoch 22 step 1460 eta 00:00:18: loss 0.596
+2026-11-29 10:03:19 - INFO - Epoch 22 step 1470 eta 00:00:17: loss 0.596
+2026-11-29 10:03:20 - INFO - Epoch 22 step 1480 eta 00:00:17: loss 0.597
+2026-11-29 10:03:20 - INFO - Epoch 22 step 1490 eta 00:00:17: loss 0.596
+ Grouping: occupied/cascade=6.58, mean_max_assignment=0.0540, mean_radius=0.2403
+ Grouping first/final: max_assignment=0.19479/0.05293, center_distance=0.60313/0.00384
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24008805
+ recall@100: 0.27666658
+ ndcg@50: 0.18502569
+ ndcg@100: 0.19788602
+ --> Save Model <-- 
+
+[ Training Epoch 23 ]
+2026-11-29 10:03:21 - INFO - Epoch 23 step 1500 eta 00:00:16: loss 0.559
+2026-11-29 10:03:21 - INFO - Epoch 23 step 1510 eta 00:00:16: loss 0.557
+2026-11-29 10:03:21 - INFO - Epoch 23 step 1520 eta 00:00:16: loss 0.537
+2026-11-29 10:03:22 - INFO - Epoch 23 step 1530 eta 00:00:15: loss 0.534
+2026-11-29 10:03:22 - INFO - Epoch 23 step 1540 eta 00:00:15: loss 0.540
+2026-11-29 10:03:22 - INFO - Epoch 23 step 1550 eta 00:00:14: loss 0.534
+2026-11-29 10:03:23 - INFO - Epoch 23 step 1560 eta 00:00:14: loss 0.543
+ Grouping: occupied/cascade=6.51, mean_max_assignment=0.0540, mean_radius=0.2401
+ Grouping first/final: max_assignment=0.18999/0.05293, center_distance=0.59504/0.00379
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24384373
+ recall@100: 0.28017348
+ ndcg@50: 0.18597667
+ ndcg@100: 0.19867189
+ --> Save Model <-- 
+
+[ Training Epoch 24 ]
+2026-11-29 10:03:23 - INFO - Epoch 24 step 1570 eta 00:00:14: loss 0.523
+2026-11-29 10:03:23 - INFO - Epoch 24 step 1580 eta 00:00:13: loss 0.523
+2026-11-29 10:03:24 - INFO - Epoch 24 step 1590 eta 00:00:13: loss 0.498
+2026-11-29 10:03:24 - INFO - Epoch 24 step 1600 eta 00:00:12: loss 0.496
+2026-11-29 10:03:24 - INFO - Epoch 24 step 1610 eta 00:00:12: loss 0.499
+2026-11-29 10:03:25 - INFO - Epoch 24 step 1620 eta 00:00:12: loss 0.497
+ Grouping: occupied/cascade=6.51, mean_max_assignment=0.0540, mean_radius=0.2399
+ Grouping first/final: max_assignment=0.18752/0.05292, center_distance=0.58888/0.00375
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24341130
+ recall@100: 0.27732873
+ ndcg@50: 0.18727526
+ ndcg@100: 0.19940799
+ --> No improvement for 1 epochs <-- 
+
+[ Training Epoch 25 ]
+2026-11-29 10:03:25 - INFO - Epoch 25 step 1630 eta 00:00:11: loss 0.470
+2026-11-29 10:03:25 - INFO - Epoch 25 step 1640 eta 00:00:11: loss 0.456
+2026-11-29 10:03:26 - INFO - Epoch 25 step 1650 eta 00:00:11: loss 0.476
+2026-11-29 10:03:26 - INFO - Epoch 25 step 1660 eta 00:00:10: loss 0.467
+2026-11-29 10:03:26 - INFO - Epoch 25 step 1670 eta 00:00:10: loss 0.462
+2026-11-29 10:03:27 - INFO - Epoch 25 step 1680 eta 00:00:09: loss 0.461
+2026-11-29 10:03:27 - INFO - Epoch 25 step 1690 eta 00:00:09: loss 0.464
+ Grouping: occupied/cascade=6.52, mean_max_assignment=0.0539, mean_radius=0.2398
+ Grouping first/final: max_assignment=0.18609/0.05292, center_distance=0.58461/0.00373
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24368349
+ recall@100: 0.27752727
+ ndcg@50: 0.18694936
+ ndcg@100: 0.19894390
+ --> No improvement for 2 epochs <-- 
+
+[ Training Epoch 26 ]
+2026-11-29 10:03:28 - INFO - Epoch 26 step 1700 eta 00:00:09: loss 0.456
+2026-11-29 10:03:28 - INFO - Epoch 26 step 1710 eta 00:00:08: loss 0.450
+2026-11-29 10:03:28 - INFO - Epoch 26 step 1720 eta 00:00:08: loss 0.441
+2026-11-29 10:03:29 - INFO - Epoch 26 step 1730 eta 00:00:08: loss 0.436
+2026-11-29 10:03:29 - INFO - Epoch 26 step 1740 eta 00:00:07: loss 0.443
+2026-11-29 10:03:29 - INFO - Epoch 26 step 1750 eta 00:00:07: loss 0.446
+ Grouping: occupied/cascade=6.52, mean_max_assignment=0.0539, mean_radius=0.2397
+ Grouping first/final: max_assignment=0.18457/0.05292, center_distance=0.58179/0.00371
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24403749
+ recall@100: 0.27778891
+ ndcg@50: 0.18765645
+ ndcg@100: 0.19961606
+ --> Save Model <-- 
+
+[ Training Epoch 27 ]
+2026-11-29 10:03:30 - INFO - Epoch 27 step 1760 eta 00:00:07: loss 0.461
+2026-11-29 10:03:30 - INFO - Epoch 27 step 1770 eta 00:00:06: loss 0.433
+2026-11-29 10:03:30 - INFO - Epoch 27 step 1780 eta 00:00:06: loss 0.427
+2026-11-29 10:03:31 - INFO - Epoch 27 step 1790 eta 00:00:05: loss 0.434
+2026-11-29 10:03:31 - INFO - Epoch 27 step 1800 eta 00:00:05: loss 0.435
+2026-11-29 10:03:31 - INFO - Epoch 27 step 1810 eta 00:00:05: loss 0.433
+2026-11-29 10:03:32 - INFO - Epoch 27 step 1820 eta 00:00:04: loss 0.433
+ Grouping: occupied/cascade=6.52, mean_max_assignment=0.0539, mean_radius=0.2396
+ Grouping first/final: max_assignment=0.18411/0.05292, center_distance=0.58058/0.00370
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24434118
+ recall@100: 0.27811399
+ ndcg@50: 0.18782055
+ ndcg@100: 0.19985634
+ --> Save Model <-- 
+
+[ Training Epoch 28 ]
+2026-11-29 10:03:32 - INFO - Epoch 28 step 1830 eta 00:00:04: loss 0.456
+2026-11-29 10:03:32 - INFO - Epoch 28 step 1840 eta 00:00:04: loss 0.438
+2026-11-29 10:03:33 - INFO - Epoch 28 step 1850 eta 00:00:03: loss 0.435
+2026-11-29 10:03:33 - INFO - Epoch 28 step 1860 eta 00:00:03: loss 0.427
+2026-11-29 10:03:33 - INFO - Epoch 28 step 1870 eta 00:00:02: loss 0.426
+2026-11-29 10:03:34 - INFO - Epoch 28 step 1880 eta 00:00:02: loss 0.428
+ Grouping: occupied/cascade=6.53, mean_max_assignment=0.0539, mean_radius=0.2396
+ Grouping first/final: max_assignment=0.18382/0.05292, center_distance=0.58006/0.00370
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24434118
+ recall@100: 0.27788973
+ ndcg@50: 0.18785012
+ ndcg@100: 0.19980425
+ --> No improvement for 1 epochs <-- 
+
+[ Training Epoch 29 ]
+2026-11-29 10:03:34 - INFO - Epoch 29 step 1890 eta 00:00:02: loss 0.424
+2026-11-29 10:03:35 - INFO - Epoch 29 step 1900 eta 00:00:01: loss 0.444
+2026-11-29 10:03:35 - INFO - Epoch 29 step 1910 eta 00:00:01: loss 0.439
+2026-11-29 10:03:35 - INFO - Epoch 29 step 1920 eta 00:00:01: loss 0.432
+2026-11-29 10:03:36 - INFO - Epoch 29 step 1930 eta 00:00:00: loss 0.431
+2026-11-29 10:03:36 - INFO - Epoch 29 step 1940 eta 00:00:00: loss 0.427
+2026-11-29 10:03:36 - INFO - Epoch 29 step 1950 eta 00:00:00: loss 0.423
+ Grouping: occupied/cascade=6.53, mean_max_assignment=0.0539, mean_radius=0.2396
+ Grouping first/final: max_assignment=0.18380/0.05292, center_distance=0.58000/0.00370
+ Group preference: ratio_target_met=0/6994, target=2
+ # ----------Val Result---------
+ recall@50: 0.24434118
+ recall@100: 0.27788973
+ ndcg@50: 0.18783319
+ ndcg@100: 0.19978657
+ --> No improvement for 2 epochs <-- 
+ --> Loaded best model state <-- 
+ Grouping: occupied/cascade=6.62, mean_max_assignment=0.0539, mean_radius=0.2381
+ Grouping first/final: max_assignment=0.18372/0.05289, center_distance=0.58058/0.00342
+ Group preference: ratio_target_met=0/21809, target=2
+
+ #-------Final Results-------
+ recall@50: 0.27112550
+ recall@100: 0.31368083
+ ndcg@50: 0.20086563
+ ndcg@100: 0.21477900
