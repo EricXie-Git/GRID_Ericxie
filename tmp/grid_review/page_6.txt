@@ -1,0 +1,77 @@
+WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates                                                                                    Zihan Feng et al.
+
+
+                                                                  Table 1: Statistics of four evaluation datasets.
+
+                                                                              Datasets   # Users  # Links  # Cascades  # Avg. Len  # Max Len†
+
+                                                                   Quora      4,578    55,698      1,267        34.60        494
+                                                                               Twitter    12,627   309,631      3,434        32.64        491
+                                                               Douban    12,232   396,580      3,475        21.76        489
+                                                                  Weibo     31,061   294,756      1,910       176.47        8,188
+
+
+
+
+                                                                   the criterion for Group Selection. To facilitate comparison with
+Figure 3: Illustration of the Group-based Attention module.
+                                                                            individual-level methods, we output the top-𝐾scoring users as the
+                                                                      predicted future group, which empirically correspond to coherent
+Example 1: As illustrated in Figure 3, users with similar embed-      behavioral group semantics. This ranking objective addresses a
+dings (e.g., the second and fourth participants) often produce nearly     key limitation of classification-based cross-entropy: the winner-
+identical rows and columns in the attention matrix. Rather than       take-all competition among candidates. In particular, cross-entropy
+computing redundant pairwise interactions 𝐴𝑖𝑗at the individual      concentrates probability mass on a single user, implicitly penalizing
+level, these participants can be clustered into a diffusion group (e.g.,      other legitimate members of the same future group, which can
+                                                              fragment the predicted set when we later take top-𝐾. In contrast,Group 2), represented by the centroid ˆh𝑔. The group-level influence
+                                                   BPR directly enforces relative preferences (𝑖≻𝑗) and naturallyis then computed via the representative interaction 𝑂𝑥𝑦= ˆh⊤𝑥ˆh𝑦,
+                                                                 supports multi-positive supervision: we treat all users in the next
+which approximates the original fine-grained scores. This abstrac-
+tion can reduce the complexity from O(𝑚2) to O(𝑘2) with 𝑘≪𝑚,     group as positives and encourage each of them to outrank negatives.
+                                                        As a result, the model learns a scoring landscape where true group
+dramatically lowering computational costs while preserving the
+                                                      members are consistently lifted together, yielding higher group
+essential diffusion patterns.
+                                                                           integrity and more coherent top-𝐾retrieval.
+Theorem 1: Let h𝑐be the cascade embedding from standard self-     Complexity Analysis. Let 𝑚be the cascade length, 𝑘be the num-
+attention and ˜h𝑐be from our GroupAttn. Let 𝑠(𝑖) be the group of      ber of groups, 𝑑be the embedding dimension. The time complexity
+participant 𝑖, and let ˆh𝑠(𝑖) be its representative embedding. Assume      of our core GroupAttn module is determined by two main steps:
+embeddings are on a unit hypersphere (∥h∥≤1), projections𝑾{𝑄,𝐾,𝑉}        (1) Dynamic Grouping: The 𝑘-Means algorithm partitions the 𝑚
+are orthogonal, and the intra-group error ∥h𝑖−ˆh𝑠(𝑖) ∥≤𝛿. Then the      user embeddings into 𝑘groups. This iterative process has a time
+error is linearly bounded by 𝛿: ∥h𝑐−˜h𝑐∥≤(1 + √2𝑑)𝛿= 𝑂(𝛿).           complexity of O(𝑘·𝑚· 𝑑). (2) Attention Computation: Attention is
+                                                                then computed on the 𝑘group representative vectors, resulting in
+Corollary 1.1: [Correctness] If all users within any given group have                                                                  a complexity of O(𝑘2 ·𝑑+𝑘·𝑑2). In typical diffusion scenarios, the
+identical input embeddings, the output embedding from GroupAttn is                                                                 cascade length is the dominant factor, where 𝑚≫𝑘and 𝑚≫𝑑.
+identical to that of standard self-attention, i.e., ˜𝒉𝑐= 𝒉𝑐.                                                                  Consequently, the overall complexity is asymptotically dominated
+Due to the space limitation, refer to the proof in Appendix B.         by O(𝑘· 𝑚· 𝑑), which scales linearly with the cascade length 𝑚.
+
+4.3  Group-wise Prediction                       5  Experiments
+Given the final cascade representation ˜h𝑐∈R𝑑, our goal is to predict                                                         5.1  Experimental Settings
+the next meaningful group of participants. Unlike conventional next-
+                                                            Dataset Description: Experiments are conducted on four real-
+user classification, which forces the model to select a single winner,
+                                                              world datasets containing static social networks and diffusion cas-
+group evolution is inherently multi-positive: multiple users can
+                                                                       cades: Quora [25], Twitter [14], Douban [42], and Weibo [40]. Key
+plausibly co-appear in the next step. Therefore, we formulate next-
+                                                                                  statistics are presented in Table 1. We adopt a standard temporal
+group prediction as a ranking problem, where the model learns to
+                                                                                splitting methodology, arranging cascades chronologically and par-
+assign higher scores to users from the true future group than to
+                                                                             titioning them into training (70%), validation (10%), and testing (20%)
+invalid alternatives.
+                                                                              sets to prevent look-ahead bias. The influence matrix for our graph
+  To anchor predictions and stabilize training, we retain a standard
+                                                                augmentation algorithm is constructed using only the training data.
+cross-entropy loss for next-user prediction as an auxiliary objective,
+                                                        The ground truth for a given cascade is constructed by taking the
+following prior work. The core signal is group-wise and ranking-
+                                                                  observed last 10% of activated users, ordered chronologically, as the
+based. Specifically, we adopt the Bayesian Personalized Ranking
+                                                                          target group 𝑠𝑘+1. †In Exp-3, we additionally synthesize much(BPR) framework [41] and minimize the loss over triplets D:
+                                                            longer sequences only for scalability evaluation.
+       L(D) = −  ∑︁  ln𝜎 𝜋(𝑖,𝑐) −𝜋(𝑗,𝑐) −𝛾  ,        (11)                                                             Evaluation Metrics: We evaluate the prediction as a ranking task
+                          (𝑐,𝑖,𝑗)∈D
+                                                          and use two standard metrics, Recall@K and NDCG@K, which
+where 𝜋(𝑢,𝑐) is a linear scorer that computes the relevance between      are averaged across all users in the ground-truth set. Recall@K
+a candidate user 𝑢and the cascade state ˜h𝑐, and 𝛾is a margin term.     measures the hit rate in the top-𝐾list, while NDCG@K is a rank-
+Upon convergence, the learned scoring function 𝜋(·, ·) serves as     aware metric that rewards higher placement of correct users.

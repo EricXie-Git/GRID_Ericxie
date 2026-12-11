@@ -1,0 +1,60 @@
+Group-based Information Diffusion Prediction over Long-Context Cascades                  WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates
+
+   Since the latent groups 𝑌are unknown, we instantiate this objec-      partition the user embeddings {h1, . . . , h𝑚} into 𝑘groups, denoted
+tive using a tailored contrastive learning framework. We construct    𝑆= {𝑠1, . . . ,𝑠𝑘}. To balance effectiveness with efficiency, we empir-
+diffusion-aware positive and negative sets for each user 𝑣𝑖using       ically set the group number using a predefined 𝑘(ensuring 𝑘≪𝑚).
+the influence matrix P. The positive set, pos(𝑖), comprises the top-𝑟      In experiments, Exp-7 discusses the parameter sensitivity. After
+users with the highest interaction scores 𝑃𝑖,𝑗, who are behaviorally       that, we derive a representative embedding ˆh𝑗for each group 𝑠𝑗by
+similar in diffusion events. Conversely, the negative set, neg(𝑖), con-      calculating the centroid of its members’ embeddings:
+sists of the bottom-𝑟users with the lowest scores, who likely belong
+                                                                                           1 ∑︁to unrelated groups. We enforce two complementary constraints                            ˆh𝑗=          h𝑖.                          (6)                                                                                                                                         |𝑠𝑗|
+implemented as follows:                                                                                                       𝑖∈𝑠𝑗
+               Í 𝑣𝑗∈pos(𝑖) sim(z𝑖, z𝑗)                   These 𝑘group representatives are then collected into a final group-
+      LIB = ∑︁ log                                                       level embedding matrix, H𝑔= [ˆh1, . . . , ˆh𝑘]⊤∈R𝑘×𝑑. We formalize           Í 𝑣𝑘∈neg(𝑖) sim(z𝑖, z𝑘) + 𝛽· sim(z𝑖, x𝑖)              𝑣𝑖∈𝑉                                                                              this entire procedure as a single operator: H𝑔= Grouping(H𝑐).
+                              sim(z𝑖, x𝑖)         + ∑︁ log                                                                                    ,                    (4)       4.2.2  Group-based Attention Module. The Group-based Attention
+            Í 𝑣𝑘∈neg(𝑖) sim(z𝑖, z𝑘)                 𝑣𝑖∈𝑉                                                           module (GroupAttn) computes influence scores between the identi-
+where sim(a, b) = exp(cos(a, b)/𝜏) is the similarity function with       fied behavioral groups. We first project the group representative
+temperature 𝜏. x𝑖denotes the embedding of user 𝑣𝑖learned from the      matrix H𝑔into query (Q), key (K), and value (V) spaces using learn-
+original graph 𝐺. In the first term, the noisy embedding x𝑖serves       able weight matrices W𝑄, W𝐾, W𝑉∈R𝑑×𝑑. The raw, unnormalized
+as a task-irrelevant negative sample, weighted by 𝛽. The second       attention scores between group representatives are then computed
+term treats x𝑖as a positive sample, which encourages to maintain      via a scaled dot-product as follows:
+individual identity relative to completely irrelevant users in neg(𝑖).                      (H𝑔W𝑄)(H𝑔W𝐾)⊤
+                                                    O =     √                  .                     (7)
+                                                                                         𝑑
+4.2  Group-based Cascade Modeling
+                                           A naive application of the standard softmax to the score ma-In this part, we focus on a crucial real-world phenomenon: influence
+                                                                                trix O would treat each group as a single entity, ignoring thatoften propagates between behavioral groups of users, not just between
+                                                                            real influence is jointly determined by who participates and howone-to-one individuals. The core premise is that by identifying indi-
+                                                   many participate. The former factor (role importance) is alreadyvidual participants into compact group-level representations, we
+                                                             encoded in the semantic embeddings of group representatives; thecan capture the macro-dynamics of group-based information flow.
+                                                                                latter (collective magnitude) must be explicitly modeled to avoid
+4.2.1  From Individuals to Groups. Given a diffusion cascade 𝐶=      underestimating weak but large groups, as discussed “rumors can be
+{(𝑣1,𝑡1), (𝑣2,𝑡2), . . . , (𝑣𝑚,𝑡𝑚)} with𝑚ordered participants, our first       frightening” phenomenon in Section 1. To incorporate both factors,
+step is to generate a contextual representation for each user’s par-    we apply GroupSoftmax, a size-aware normalization function that
+ticipation within the cascade. Each user 𝑣𝑖∈𝐶has the group-       faithfully models the aggregated influence of all individuals within
+oriented embedding z𝑖∈Z. To enhance temporal (sequential) in-     each group. Specifically, the contribution of each target group 𝑠𝜇in
+formation, we employ temporal position embeddings, which in-      the normalization term is weighted by its cardinality |𝑠𝜇|:
+jects relative temporal information into the embedding space. We                                                               |𝑠𝑗| exp(𝑂𝑖𝑗)
+then fuse the static embedding and its temporally-injected counter-             ˜𝐴𝑖𝑗= GroupSoftmax(O)𝑖𝑗=                                     .       (8)
+                                                                             Í𝑘𝜇=1 |𝑠𝜇| exp(𝑂𝑖𝜇)part, h𝑖= z𝑖+ z𝑡𝑖∈R𝑑. The entire cascade is thus represented by
+H𝑐= [h1, h2, . . . , h𝑚]⊤∈R𝑚×𝑑.                                   Hence, GroupSoftmax restores a principled balance between se-
+   In previous works [9, 10, 24, 27] with the standard attention      mantic importance (encoded in ˆ𝑘𝑗) and collective magnitude (|𝑠𝑗|).
+mechanism, the interaction strength between any two participants     The resulting size-aware attention scores yield the final context-
+𝑣𝑖and 𝑣𝑗is computed via a scaled embedding dot-product 𝐴𝑖𝑗∝      dependent group representations:
+h⊤𝑖h𝑗. A key observation arises: if two participants 𝑣𝑗and 𝑣𝑘have
+                                                                              ˜H𝑔= ˜A(H𝑔W𝑉),                          (9)similar characteristics (h𝑗≈h𝑘), their interaction scores with any
+other user 𝑣𝑖will also be nearly identical:                                                          where ˜H𝑔= [ ˜h1, . . . , ˜h𝑘]⊤∈R𝑘×𝑑contains the updated, influence-
+              𝐴𝑖𝑗≈𝐴𝑖𝑘  when  h𝑗≈h𝑘.                   (5)     aware embeddings for all behavioral groups. Finally, to obtain
+                                                          an integrated representation for the entire cascade, we perform
+This property reveals a fundamental diffusion pattern: users with                                                                  a weighted pooling operation over these updated group representa-
+similar characteristics tend to exhibit similar influence patterns, nat-                                                                               tions, with weights determined by group sizes:
+urally forming behavioral groups. Therefore, rather than modeling
+                                                                                                                         𝑘
+each participant in isolation, it is both conceptually meaningful and                    ˜h𝑐= Pooling( ˜H𝑔) = 1 ∑︁ |𝑠𝑗| ˜h𝑗.              (10)
+computationally efficient to model influence at the group level.                        𝑚
+                                                                                                                                  𝑗=1
+   Motivated by this insight, we propose to explicitly approximate
+these individual-level influences with a small set of representative     The resulting vector ˜h𝑐∈R𝑑serves as the final cascade representa-
+group-level patterns. Specifically, we cluster the 𝑚cascade partic-      tion used for the prediction task. We further formalize a theoretical
+ipants based on the similarity of their contextual embeddings in       analysis, proving that GroupAttn approximates the standard Self-
+H𝑐∈R𝑚×𝑑. We implement a GPU-efficient 𝑘-Means algorithm to      Attention used in most competitors [7, 8, 24, 27, 31, 39, 43].

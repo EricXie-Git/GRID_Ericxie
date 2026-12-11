@@ -1,0 +1,60 @@
+Group-based Information Diffusion Prediction over Long-Context Cascades                  WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates
+
+2  Preliminaries                                              challenging than next individual prediction. In practice, our for-
+                                                                mulation offers generalization. When group size |𝑠𝑖| =1, it reduces2.1  Concepts
+                                                                        to individual prediction; when groups are restricted to predefined
+The social network is represented as a directed graph 𝐺= (𝑉, 𝐸),                                                                communities, it aligns with community-level prediction.
+where 𝑉is the set of users (or nodes), with |𝑉| = 𝑁, and 𝐸⊆𝑉×𝑉
+is the set of directed edges, with |𝐸| = 𝑀. Each edge signifies                                               3  Related Work
+a “following” relationship within the social network. For social
+networks, the terms “user” and “node” are used interchangeably.      3.1  Information Diffusion Prediction
+                                                                  Information diffusion prediction aims to identify future infectionsDefinition 1: (Information Diffusion Cascade). An information
+diffusion cascade 𝐶is a sequence of user adoptions, ordered by time:     based on historical diffusion paths. Recent works can be broadly
+𝐶= {(𝑣1,𝑡1), (𝑣2,𝑡2), . . . , (𝑣𝑚,𝑡𝑚)}. Each tuple (𝑣𝑖,𝑡𝑖) indicates that       classified into cascade-based models and graph-based models. Cascade-
+user 𝑣𝑖∈𝑉adopted the information at time 𝑡𝑖, with 𝑡1 ≤𝑡2 ≤· · · ≤      based models [15, 33, 37] typically use RNNs or Transformer-like
+𝑡𝑚. The integer 𝑚denotes the length of the diffusion cascade.           architectures to learn the diffusion patterns within the cascades. For
+                                                                graph-based models [7, 8, 24, 25, 27, 31, 38, 39, 43], these methods
+   Traditional individual-level approaches primarily focus on next-                                                                    are based on a general observation that people have common in-
+participant prediction. Given an observed cascade 𝐶, this task aims                                                                               terests with their friends. For example, DyHGCN [39] utilizes both
+to predict the next participant 𝑣𝑚+1, while subsequent users (e.g.,      the social network and diffusion graph to learn user embeddings.
+𝑣𝑚+2) are typically disregarded. However, this “winner-take-all”      Recent advancements in hypergraph learning enable more nuanced
+prediction overlooks real-world coordinated group behavior. Mo-                                                               modeling of user interactions. Methods such as DisenIDP [7], MSH-
+tivated by this limitation, we introduce the following concepts to                                               GAT [27], and MINDS [19] employ hypergraphs to capture dynamic
+formalize the group-level task.                                                                    user preferences. RotDiff[24] uses hyperbolic space instead of Eu-
+Definition 2: (Diffusion Group). A diffusion group is a non-empty      clidean space for more refined embeddings. MGCL [8] designs
+subset of participants within a cascade that exhibit similar patterns.     graph contrastive learning objectives to improve the embedding
+It is defined as 𝑠𝑖= {(𝑣𝑖,1,𝑡𝑖,1), (𝑣𝑖,2,𝑡𝑖,2), . . . , (𝑣𝑖,𝑛,𝑡𝑖,𝑛)} ⊆𝐶. The       quality and mitigate the data quality issue. GODEN [31] designs an
+integer 𝑛denotes the size of the group 𝑠𝑖.                         ODE-based GNN to model dynamic relationships, while CARE [43]
+                                                                          retrieves similar historical cascades to enhance current cascade  These diffusion groups are identified dynamically based on shared
+                                                                          learning. Inspired by social psychology, PMRCA [12] and SILN [9]activity patterns within the cascade, thereby forming behaviorally
+                                                                    introduce classical propagation patterns into cascade modeling tocoherent units. This allows us to reformulate the diffusion process
+                                                                           finely identify the diffusion influence. All of these methods focusas a sequence of group adoptions rather than individual adoptions.
+                                                       on modeling one-to-one pairwise influences, where they have to
+Definition 3: (Group-based Cascade). A group-based cascade, 𝑆,                                                                    truncate the cascade length to 200 for computational feasibility.
+is an ordered collection of diffusion groups that form a partition of                                                                  Furthermore, these methods fundamentally target next-participant
+the original cascade. It is represented as 𝑆= {𝑠1,𝑠2, . . . ,𝑠𝑘}, where       prediction, which is often unreliable in the real-world scenarios.
+each 𝑠𝑖⊆𝐶and their union reconstructs the original cascade, i.e.,
+Ð𝑘𝑖=1 𝑠𝑖= 𝐶. The integer 𝑘denotes the number of groups.            3.2  Community-level Information Pathways
+   In contrast to conventional models that treat diffusion as a se-     Community-level information pathways prediction (CLIPP) [10,
+quence of isolated individual actions, the group-based cascade       20, 23, 32] formalizes a coarse-grained task at community-level:
+framework captures the collective and temporally correlated nature      predicting the propagation pathway of multi-modal content across
+of real-world influence dynamics.                                    online communities. It constructs a community influence graph
+                                                                   (each community as a node) and employs dynamic GNNs to cap-
+2.2  Problem Definition                                      ture evolving inter-community transmission patterns. In CLIPP,
+                                                            communities are predefined and fixed macro-level units, and the
+Based on these concepts, we can define the problem of Group-based
+Diffusion Prediction: Given a social network 𝐺= (𝑉, 𝐸) and an      modeling objective is restricted to content flow between these com-
+                                                                      munities. Despite its strengths, CLIPP differs fundamentally fromobserved diffusion cascade 𝐶, the task consists of two mappings:
+(1) a grouping function 𝜙: (𝐺,𝐶) →𝑆that partitions 𝐶into a      our proposed group-based diffusion framework. First, by relying
+group-based cascade 𝑆=  {𝑠1, . . . ,𝑠𝑘}; (2) a prediction function     on community units assumed to exist a priori, CLIPP overlooks
+𝑓: (𝐺,𝑆) →𝑠𝑘+1 that forecasts the next diffusion group 𝑠𝑘+1 ⊆𝑉.      intra-community heterogeneity, such as the varying roles of key
+                                                                       influencers versus peripheral members, and fails to capture fine-
+Discussion. Existing methods typically predict the next individual      grained influence dynamics within each community. Second, the
+user, yet real diffusion often unfolds through coordinated groups      assumption that ground-truth community labels are available is
+rather than isolated individuals. Capturing these collective dynam-      often unrealistic in practice, as structural community detection is of-
+ics yields a more faithful model of real-world influence. However,      ten misaligned with actual diffusion behavior. Third, because CLIPP
+this shift introduces two core challenges. First, diffusion groups are      operates on fixed boundaries, it cannot accommodate the dynamic,
+dynamic and context-specific, not static communities; they must be      cascade-specific user groupings that naturally emerge during dif-
+identified adaptively within each cascade. Second, predicting a set       fusion. In contrast, GRID identifies diffusion groups dynamically
+of users with varying composition is harder than predicting a single      based on shared behavioral patterns within each diffusion cascade.
+individual. In other words, accurate multi-step prediction is more

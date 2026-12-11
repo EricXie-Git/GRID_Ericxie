@@ -1,0 +1,60 @@
+   Many Hands Make Light Work: Group-based Information
+       Diffusion Prediction over Long-Context Cascades
+
+           Zihan Feng                   Yajun Yang∗                   Xin Huang
+            Tianjin University                     Tianjin University            Hong Kong Baptist University
+               Tianjin, China                           Tianjin, China                 Hong Kong, China
+          zihanfeng@tju.edu.cn                  yjyang@tju.edu.cn             xinhuang@comp.hkbu.edu.hk
+
+           Xin Wang                 Hong Gao                  Qinghua Hu
+            Tianjin University               Zhejiang Normal University                 Tianjin University
+               Tianjin, China                     Jinhua, Zhejiang, China                      Tianjin, China
+           wangx@tju.edu.cn                 honggao@zjnu.edu.cn                huqinghua@tju.edu.cn
+
+Abstract                                    ACM Reference Format:
+Information diffusion prediction aims to forecast the temporal      Zihan Feng, Yajun Yang, Xin Huang, Xin Wang, Hong Gao, and Qinghua Hu.
+                                                                               2026. Many Hands Make Light Work: Group-based Information Diffusion
+spread of opinions and behaviors by identifying potential adopters.
+                                                                              Prediction over Long-Context Cascades. In Proceedings of the ACM Web
+Existing methods typically treat information diffusion as a sequence
+                                                                              Conference 2026 (WWW ’26), April 13–17, 2026, Dubai, United Arab Emirates.
+of individual adoptions and rely on computationally expensive pair-     ACM, New York, NY, USA, 10 pages. https://doi.org/10.1145/3774904.3792082
+wise (one-to-one) influence computations, often restricting predic-
+tions to just the next adopter. This individual-level paradigm both
+misrepresents real-world collective (many-to-many) influences and    1  Introduction
+suffers a critical efficiency trade-off: to remain feasible, such models      Information diffusion prediction aims to identify potential users
+must truncate long diffusion histories, thereby overlooking early    who are likely to be influenced by public opinion, such as sharing
+initiators and opinion leaders. To overcome these limitations, we      or commenting on TikTok videos. Accurate predictions provide
+formalize a more practical task: Group-based Information Diffusion       crucial insights into user behavior and content virality, benefiting a
+Prediction, and propose an effective and scalable GRID framework.     wide range of downstream applications, from personalized recom-
+Specifically, GRID first learns group-oriented graph embeddings      mendations [11, 28, 36] to public opinion trend analysis [16, 17, 22].
+via a task-regularized information bottleneck objective, which am-        Information diffusion prediction has been an active research
+plifies key influence pathways and produces reliable user embed-      area for decades [4, 6, 26, 35, 44], driven by its significance in un-
+dings for group identification. Built on these embeddings, the core      derstanding and improving online platforms as a socio-economic
+GroupAttn module captures inter-group influence while reducing      system. A fundamental concept in this domain is the diffusion cas-
+complexity from quadratic to linear in cascade length. This enables      cade: a temporal sequence of user-time tuples (𝑣𝑖,𝑡𝑖), where 𝑣𝑖
+the modeling of ultra-long cascades (exceeding 10,000 users) with-     denotes a participant and 𝑡𝑖the participation time. Each cascade
+out truncation while preserving representational fidelity within a      records those who adopt or share information over time. Across
+provable error bound. Finally, a group-wise objective guides the      prior work, the central task is often framed as next-participant
+model to predict semantically meaningful future groups. Extensive       prediction: given an observed partial cascade, the goal is to iden-
+experiments on four real-world datasets show that GRID outper-       tify which user will be the next to join. Recently, state-of-the-art
+forms ten state-of-the-art baselines by an average of 10.65% in     methods [7, 8, 19, 24, 27, 31, 39, 43] have typically converged on
+accuracy, while achieving an order-of-magnitude gain in efficiency      a two-phase framework, termed GNNs + Sequence Models. First,
+and extending the supported cascade length by up to 10 times.        Graph Neural Networks (GNNs) are employed on the underlying
+                                                                           social network to learn social-aware embeddings for all potential
+CCS Concepts                                                         users. These embeddings capture the global context of user relation-
+• Information systems →Social networks; Web mining.             ships. Second, a sequence model, such as a Transformer or RNN,
+                                                                      processes the sequential diffusion process in a specific cascade. This
+Keywords                                                           step models the sequential dynamics of how influence spreads from
+                                                          one user to the next. By jointly leveraging global social relation-
+Information Diffusion; Public Opinion; Social Network Analysis
+                                                                       ships and local diffusion influences, this two-phase framework has
+                                                                  achieved favorable performance in predicting the next participant.∗Corresponding author.
+                                                                  Despite these advances, the individual-level prediction paradigm
+                                                                            suffers from two fundamental limitations:
+                                                              Limitation 1: Impracticality and Mismatch with Reality:
+This work is licensed under a Creative Commons Attribution 4.0 International License.      In real-world diffusion scenarios, such as viral TikTok videos, the
+WWW ’26, Dubai, United Arab Emirates                                number of participants can surge into the millions within a short
+© 2026 Copyright held by the owner/author(s).
+ACM ISBN 979-8-4007-2307-0/2026/04                                          period. For such long-context cascades, predicting the exact se-
+https://doi.org/10.1145/3774904.3792082                                   quence of individual adopters is not meaningful and yields limited

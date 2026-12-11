@@ -1,0 +1,64 @@
+WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates                                                                                    Zihan Feng et al.
+
+
+
+                                                                            GroupA n
+                                                                                                              k
+
+
+                                Group-oriented
+                           Augmenta on                                     Group-based Cascade
+       Original Graph                          Enhanced Graph                                                    Pooling & Predic on
+
+
+       Graph Encoder                          Graph Encoder
+                                                                                                                                                A  B
+                                   Task-regularized                               Group Iden ﬁca on    C    S                                         C
+                             Informa on Bo leneck                                                                       Diﬀusion Score     Next Group
+
+                      Noise    ℒ IB            Clean                                Contextual Encoding
+                                                                                                                       Group-wise Objec ve
+          Originial                               Group-Oriented                                     ...                                                 A  B  C              E    F
+       Embedding                             Embedding                                                                          Informa on Diﬀusion Cascade                           Ground-truth          Nega ve
+
+
+                                 Figure 2: Overview of the proposed GRID framework.
+
+
+4  Methodology                                        by aggregating their interactions across all historical cascades C:
+                                                                  𝑃𝑖,𝑗= Í𝐶∈C Í𝑡𝑗>𝑡𝑖−𝜆(𝑡𝑗−𝑡𝑖), where (𝑣𝑖,𝑡𝑖) denotes the activationOverview. Figure 2 illustrates the overall framework. GRID first
+refines the original social graph through a principled pruning strat-      of user 𝑣𝑖at time 𝑡𝑖in cascade 𝐶, and 𝜆> 0 is a temporal decay
+egy Φ(𝐺), preserving only high-confidence influence pathways. A       factor. This term penalizes large activation time gaps, thereby em-
+task-regularized information bottleneck LIB then guides the graph      phasizing influence between users who engage in close temporal
+encoder to learn group-oriented embeddings, providing a clean      proximity. The resulting influence matrix P quantifies the behav-
+foundation for identifying functional groups. Using these embed-       ioral strength of directed information flow between users. Based
+dings, GRID dynamically partitions each diffusion cascade into     on the influence matrix P, for each node 𝑣𝑖, we prune the edge
+coherent groups further based on the similarity of diffusion context.        (𝑣𝑖, 𝑣𝑗) ∈𝐸corresponding to the lowest 𝛼fraction of scores 𝑃𝑖,𝑗.
+The core GroupAttn module (detailed in Figure 3) efficiently cap-
+                                                                                  4.1.2  Group-Oriented Embedding Module. Given the augmented
+tures inter-group influences, reducing complexity from quadratic
+                                                               graph ˜G, we employ a GNN block [13] as a graph encoder to itera-to linear in cascade length within a bounded error O(𝛿). Finally,
+                                                                             tively update user embeddings via neighborhood aggregation:
+the group-level representations are pooled for diffusion scoring and
+optimized end-to-end with a group-wise objective, ensuring that                             z(𝑙+1)𝑖   =                                                              ∑︁     1      z(𝑙)𝑗,                   (2)predicted groups remain semantically coherent.                                                                                                                     √︁ |N𝑖||N𝑗|                                                                                                      𝑣𝑗∈N𝑖
+
+4.1  Group-oriented Social Embedding                                                         where N𝑖is the neighbor set of user 𝑣𝑖in ˜G, and z(𝑙)𝑖   is the em-
+In this part, we aim to learn group-oriented user embeddings, pro-                                                              bedding of 𝑣𝑖at layer 𝑙. The final user representation is obtained
+viding a foundation for subsequent group identification.                                                         by summing the embeddings from all layers: z𝑖= Í𝐿𝑙=1 z(𝑙)𝑖. The
+4.1.1  Denoised Graph Augmentation. The inherent noise in social     embeddings for all users form the matrix Z ∈R𝑁×𝑑.
+networks leads to a gap between structural connectivity and the       To ensure that the produced embeddings Z capture group-relevant
+behavioral cohesion required for diffusion patterns, which obscures      semantics while discarding noise inherent in the initial graph, we
+meaningful influence pathways and often impairs subsequent group      introduce a self-supervised objective grounded in the Information
+identification [8, 29]. We first design a group-oriented graph aug-      Bottleneck (IB) principle [30]. The IB principle posits that an ideal
+mentation strategy to enhance meaningful influence pathways by      representation Z should be maximally informative about a target
+selectively pruning spurious connections based on interaction pat-      variable 𝑌while being minimally informative about the original
+terns. Specifically, we define the denoised graph as:                    input 𝑋. This is formally expressed as:
+                         ˜G = Φ(𝐺) = (𝑉, Φ(𝐸)),                      (1)                                                                max I(𝑌; Z) −𝛽· I(𝑋; Z),                   (3)
+where Φ(·) is the augmentation operator that filters the original                        Z
+edge set 𝐸to produce a refined graph ˜G that accurately reflects     where 𝛽> 0 is a trade-offparameter and I(· ; ·) denotes mutual
+group diffusion dynamics. The core motivation for Φ(·) is that users      information. Here 𝑋represents the initial, noisy user features (e.g.,
+who are frequently and temporally co-activated within the same     embeddings from the original graph); 𝑌corresponds to the unob-
+diffusion cascades are more likely to exhibit similar patterns and       served, latent group memberships; and Z is the refined embedding
+form a behavioral group. Specifically, we first compute an inter-      learned from the denoised graph ˜G. Eq. (3) thus seeks an embedding
+action score based on historical co-activation patterns. For each    Z that is predictive of group structure (maximizing I(𝑌; Z)) while
+pair of nodes (𝑣𝑖, 𝑣𝑗), we offline compute their interaction score 𝑃𝑖,𝑗      compressing the initial features (minimizing I(𝑋; Z)).

@@ -1,0 +1,60 @@
+WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates                                                                                    Zihan Feng et al.
+
+         Table 5: Model Configurations of GRID.                Proof. By adding and subtracting ˆq⊤𝑠(𝑖)k𝑗and applying the triangle
+                                                           and Cauchy–Schwarz inequalities, we have:
+   Parameter     Value    Description
+                                                           q⊤𝑖k𝑗−ˆq⊤𝑠(𝑖) ˆk𝑠(𝑗) = (q𝑖−ˆq𝑠(𝑖))⊤k𝑗+ ˆq⊤𝑠(𝑖) (k𝑗−ˆk𝑠(𝑗))        𝑑           {128, 256}   The embedding dimension.
+       𝐿               {1, 2}    Number of the GNN layers.                                          ≤∥q𝑖−ˆq𝑠(𝑖) ∥∥k𝑗∥+ ∥ˆq𝑠(𝑖) ∥∥k𝑗−ˆk𝑠(𝑗) ∥.
+       𝐵              {4, 6, 8}   Number of attention heads.
+        𝑘           {10, 30, 50}  The maximum number of groups.                By the orthogonality of W𝑄and W𝐾, distances are preserved, hence
+         𝜏            [0.1, 1.0]   Temperature coefficient in Eq.(5).
+        𝛽              [1, 5]    The weight of denoising trade-offparameter.             ∥q𝑖−ˆq𝑠(𝑖) ∥= ∥h𝑖−ˆh𝑠(𝑖) ∥≤𝛿and ∥k𝑗−ˆk𝑠(𝑗) ∥= ∥h𝑗−ˆh𝑠(𝑗) ∥≤𝛿.
+        𝛾            [0.5, 2.0]   The margin for the BPR-based loss function.            Since all embeddings lie on a unit hypersphere, ∥k𝑗∥≤1 and
+          |𝑛𝑠|          [30, 100]   Number of negative samples per positive instance.            ∥ˆq𝑠(𝑖) ∥≤1. Substituting these bounds yields:
+    Batch Size                         {16,                          32}    The                             number                                              of                                           samples                                                    per                                                             training
+   Learning           Rate                      1e-3                          The                                    learning                                                rate                                                     for the                                       Adam                                                                 optimizer.                                                                      batch.                       q⊤𝑖k𝑗−ˆq⊤𝑠(𝑖) ˆk𝑠(𝑗) ≤𝛿· 1 + 1 · 𝛿= 2𝛿.
+                                                                       □
+
+A  Experimental Setup                         Lemma 1.2: [Context Vector Error Bound] The norm of the difference
+Datasets and Preprocessing. Following standard practice [11, 27,      between the context vector c𝑖and its approximation ˆc𝑖is bounded by
+40], we preprocess the data by filtering cascades with fewer than                                                                                                  2
+10 participants and retaining only the first adoption for any user                       ∥c𝑖−ˆc𝑖∥≤  1 + √   𝛿.                   (12)                                                                                             𝑑
+appearing multiple times in a cascade. Furthermore, we establish
+a standardized protocol for our group-based task. Each cascade is      Proof. We decompose the error using the triangle inequality:
+partitioned chronologically: (1) Observed History (𝐶): The first 90%                 𝑚             𝑚
+of participants, used as model input. (2) Ground-Truth Group (𝑠𝑘+1):          ∥c𝑖−ˆc𝑖∥≤ ∑︁ (𝐴𝑖𝑗−ˆ𝐴𝑖𝑗)v𝑗 + ∑︁ ˆ𝐴𝑖𝑗(v𝑗−ˆv𝑠(𝑗))   .
+The final 10% of participants, used as the prediction target. This                             𝑗=1                      𝑗=1
+90/10 temporal split aligns our evaluation with a well-documented                                                           |    {z    }  |     {z     }
+temporal-clustering phenomenon [1, 9, 16, 17], in which the prac-                                  Attention Error               Value Error
+tical goal of forecast the next wave of adopters. In Exp-3, we syn-       (1) Value Error. Since Í 𝑗ˆ𝐴𝑖𝑗= 1 and ˆ𝐴𝑖𝑗≥0, this term is a convex
+thesize extended cascades with longer sequences to evaluate the      combination of the value errors. By orthogonality of W𝑉, we have
+scalability through random padding users. These synthetic cascades      ∥v𝑗−ˆv𝑠(𝑗) ∥= ∥h𝑗−ˆh𝑠(𝑗) ∥≤𝛿, thus Value Error is bounded by 𝛿.
+are used only for scalability experiments.                                  (2) Attention Error. Since ∥v𝑗∥≤1, this term is bounded by the 𝐿1
+Model Configurations. Table 5 lists the key hyperparameters of      distance between attention distributions:
+GRID. All predictive experiments are conducted on NVIDIA 4090                                       ∥A𝑖,: −ˆA𝑖,:∥1.
+(24GB) GPUs, while efficiency experiments for handling ultra-long                          √
+cascades are performed on A100 (80GB) GPUs. The model is trained     The softmax function with scaling 1/ 𝑑is Lipschitz continuous,
+using the Adam optimizer. To ensure robust results, we employ an     mapping the 𝐿∞norm on its inputs to the 𝐿1 norm on its outputs.
+early stopping strategy based on the validation, with a patience of      Hence,
+5 epochs and a maximum of 30 training epochs.                                                                         max                                                                                                   ∥A𝑖,: −ˆA𝑖,:∥1 ≤1√                                                                                     q⊤𝑖k𝑗−ˆq⊤𝑠(𝑖) ˆk𝑠(𝑗)  .                                                                                                                                                                                                           𝑗                                                                                    𝑑
+B  Theoretical Analysis                                                           √                                                            Applying Lemma 1.1, the Attention Error is bounded by 2𝛿/  𝑑.
+We assume the projection matrices W𝑄, W𝐾, and W𝑉are orthog-     Combining both bounds completes the proof:
+onal. While these matrices are not strictly orthogonal in practice,                                                                                                 2𝛿         2
+this assumption provides analytical tractability by ensuring that                 ∥c𝑖−ˆc𝑖∥≤𝛿+ √ =  1 + √   𝛿.
+                                                                                        𝑑         𝑑distances and norms are preserved during projection, allowing us
+                                                                       □to isolate the error introduced by our GroupAttn approximation.
+Theorem 1: Let h𝑐be the cascade embedding from standard self-                                                         Proof of Theorem 1. The total error equals the norm of the
+attention and ˜h𝑐be from our GroupAttn. Let 𝑠(𝑖) denote the group of      average difference of the context vectors. By the triangle inequality:
+participant 𝑖, and let ˆh𝑠(𝑖) be its representative embedding. Assume                𝑚           𝑚
+embeddings lie on a unit hypersphere (∥h∥≤1) and that the intra-     ∥h𝑐−˜h𝑐∥=  1 ∑︁ (c𝑖−ˆc𝑖) ≤1 ∑︁ ∥c𝑖−ˆc𝑖∥≤max ∥c𝑖−ˆc𝑖∥.                                             𝑚         𝑚                                𝑖
+group error is bounded by ∥h𝑖−ˆh𝑠(𝑖) ∥≤𝛿. Under the idealized                            𝑖=1                  𝑖=1
+condition that the projections W𝑄, W𝐾, and W𝑉are orthogonal, the      Applying Lemma 1.2 yields the desired result:
+error is linearly bounded by 𝛿: ∥h𝑐−˜h𝑐∥≤  1 + √2𝑑 𝛿= 𝑂(𝛿).                                                                       ∥h𝑐−˜h𝑐∥≤  1 + √2   𝛿.
+  The proof proceeds via two key lemmas that bound the error in                                       𝑑
+the attention logits and the resulting context vectors.                                           □
+
+Lemma 1.1: [Logit Error Bound] Under the assumptions of Theorem 1,                                                          Proof of Corollary 1.1. The identical condition implies that 𝛿=
+the absolute difference between the attention logit for any pair (𝑖, 𝑗)                                                               max𝑖∥h𝑖−ˆh𝑠(𝑖) ∥= 0. Substituting 𝛿= 0 into the bound from
+and its GroupAttn approximation is bounded by 2𝛿:
+                                                        Theorem 1 yields ∥h𝑐−˜h𝑐∥≤0, proving the identical outputs. □
+                 q⊤𝑖k𝑗−ˆq⊤𝑠(𝑖) ˆk𝑠(𝑗) ≤2𝛿.

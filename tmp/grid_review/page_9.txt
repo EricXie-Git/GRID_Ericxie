@@ -1,0 +1,80 @@
+Group-based Information Diffusion Prediction over Long-Context Cascades                  WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates
+
+References                                                                         [23] Mingyu Derek Ma, Alexander K Taylor, Nuan Wen, Yanchen Liu, Po-Nien Kung,
+ [1] Jay J Van Bavel, Katherine Baicker, Paulo S Boggio, Valerio Capraro, Aleksandra          Wenna Qin, Shicheng Wen, Azure Zhou, Diyi Yang, Xuezhe Ma, et al. 2024.
+     Cichocka, Mina Cikara, Molly J Crockett, Alia J Crum, Karen M Douglas, James N          MIDDAG: Where Does Our News Go? Investigating Information Diffusion via
+    Druckman, et al. 2020. Using social and behavioural science to support COVID-19            Community-Level Information Pathways. In Proceedings of the AAAI Conference
+    pandemic response. Nature human behaviour 4, 5 (2020), 460–471.                       on Artificial Intelligence, Vol. 38. 23811–23813.
+ [2] Vincent D. Blondel, Jean-Loup Guillaume, Renaud Lambiotte, and Etienne        [24] Hongliang Qiao, Shanshan Feng, Xutao Li, Huiwei Lin, Han Hu, Wei Wei, and
+     Lefebvre. 2008.  Fast unfolding of communities in large networks.  Journal          Yunming Ye. 2023. RotDiff: A Hyperbolic Rotation Representation Model for
+      of Statistical Mechanics: Theory and Experiment 2008 (2008), P10008.   https:            Information Diffusion Prediction. In Proceedings of the 32nd ACM International
+     //api.semanticscholar.org/CorpusID:334423                                               Conference on Information and Knowledge Management. 2065–2074.
+ [3] Alexandre Bovet and Hernán A Makse. 2019. Influence of fake news in Twitter        [25] Aravind Sankar, Xinyang Zhang, Adit Krishnan, and Jiawei Han. 2020. Inf-VAE:
+     during the 2016 US presidential election. Nature communications 10, 1 (2019), 7.         A Variational Autoencoder Framework to Integrate Homophily and Influence in
+ [4] Jan B Broekaert, Davide La Torre, and Faizal Hafiz. 2022. Competing control              Diffusion Prediction. In WSDM ’20: The Thirteenth ACM International Conference
+     scenarios in probabilistic SIR epidemics on social-contact networks. Annals of            on Web Search and Data Mining, 2020. ACM, 510–518.
+     Operations Research (2022), 1–24.                                                      [26] Wenbo Shang, Zihan Feng, Yang Yajun, and Xin Huang. 2025. Make Information
+ [5] Damon Centola. 2010. The spread of behavior in an online social network             Diffusion Explainable: LLM-based Causal Framework for Diffusion Prediction.
+     experiment. Science 329, 5996 (2010), 1194–1197.                                          In Proceedings of the 2025 Conference on Neural Information Processing Systems
+ [6] Jiangzhuo Chen, Stefan Hoops, Achla Marathe, and etc. 2022. Effective Social             (NeurIPS 2025). https://neurips.cc/virtual/2025/poster/117336
+    Network-Based Allocation of COVID-19 Vaccines. In KDD ’22: The 28th ACM        [27] Ling Sun, Yuan Rao, Xiangbo Zhang, Yuqian Lan, and Shuanghe Yu. 2022. MS-
+    SIGKDD Conference on Knowledge Discovery and Data Mining, Washington, DC,         HGAT: Memory-Enhanced Sequential Hypergraph Attention Network for In-
+    USA, August 14 - 18, 2022. ACM, 4675–4683.                                            formation Diffusion Prediction. In Thirty-Sixth AAAI Conference on Artificial
+ [7] Zhangtao Cheng, Wenxue Ye, Leyuan Liu, Wenxin Tai, and Fan Zhou. 2023.               Intelligence, AAAI 2022. AAAI Press, 4156–4164.
+     Enhancing Information Diffusion Prediction with Self-Supervised Disentangled        [28] Xiangguo Sun, Hong Cheng, Bo Liu, Jia Li, Hongyang Chen, Guandong Xu, and
+     User and Cascade Representations. In Proceedings of the 32nd ACM International           Hongzhi Yin. 2023. Self-Supervised Hypergraph Representation Learning for
+     Conference on Information and Knowledge Management. 3808–3812.                          Sociological Analysis. IEEE Trans. Knowl. Data Eng. 35, 11 (2023), 11860–11871.
+ [8] Zihan Feng, Rui Wu, Yajun Yang, Hong Gao, Xin Wang, Xueli Liu, and Qinghua        [29] Youchen Sun, Zhu Sun, Yingpeng Du, Jie Zhang, and Yew Soon Ong. 2024. Self-
+    Hu. 2024. Multi-level Contrastive Learning on Weak Social Networks for Infor-            Supervised Denoising through Independent Cascade Graph Augmentation for
+     mation Diffusion Prediction. In Database Systems for Advanced Applications -            Robust Social Recommendation. In Proceedings of the 30th ACM SIGKDD Confer-
+     29th International Conference, DASFAA 2024.                                               ence on Knowledge Discovery and Data Mining. 2806–2817.
+ [9] Zihan Feng, Yajun Yang, Xin Huang, Hong Gao, Liping Jing, and Qinghua Hu.        [30] Naftali Tishby, Fernando C Pereira, and William Bialek. 2000. The information
+     2025. Efficient Sphere-Effect Based Information Diffusion Prediction on Large-             bottleneck method. arXiv preprint physics/0004057 (2000).
+     scale Social Networks. In Proceedings of the 31st ACM SIGKDD Conference on        [31] Ding Wang, Wei Zhou, and Songlin Hu. 2024. Information Diffusion Prediction
+     Knowledge Discovery and Data Mining V.2 (KDD ’25). New York, NY, USA, 615–            with Graph Neural Ordinary Differential Equation Network. In MM 2024. ACM,
+     625.                                                                                 9699–9708.
+[10]  Jinfei Gao, Xiao Wang, Tian Gan, Jianhua Yin, Chuanchen Luo, and Liqiang        [32] Yuhang Wang, Wei Zhou, Ziang Hu, Jizhong Han, and Tao Guo. 2024. CSFI
+     Nie. 2025. Social Context-Aware Community-Level Propagation Prediction. In              for Social Media: Understanding and Predicting Cross-Community Information
+     Proceedings of the 48th International ACM SIGIR Conference on Research and             Propagation. In 2024 IEEE 36th International Conference on Tools with Artificial
+     Development in Information Retrieval (SIGIR ’25). 1995–2005.                                    Intelligence (ICTAI). IEEE, 264–269.
+[11] Jiewen Guan, Xin Huang, and Bilian Chen. 2023. Community-Aware Social        [33] Zhitao Wang, Chengyao Chen, and Wenjie Li. 2018. A Sequential Neural Infor-
+    Recommendation: A Unified SCSVD Framework. IEEE Trans. Knowl. Data Eng.            mation Diffusion Model with Structure Attention. In Proceedings of the 27th ACM
+      35, 3 (2023), 2379–2393.                                                                        International Conference on Information and Knowledge Management, CIKM 2018.
+[12] Weikang He, Yunpeng Xiao, Mengyang Huang, Xuemei Mou, Rong Wang, and         ACM, 1795–1798.
+    Qian Li. 2025. A Pattern-Driven Information Diffusion Prediction Model Based        [34]  L. Weng, A. Flammini, A. Vespignani, and F. Menczer. 2012. Competition among
+    on Multisource Resonance and Cognitive Adaptation. In Proceedings of the 48th          Memes in a World with Limited Attention. Scientific Reports 2, 335 (2012).
+      International ACM SIGIR Conference on Research and Development in Information        [35] Jiyoung Woo, Jaebong Son, and Hsinchun Chen. 2011. An SIR model for violent
+      Retrieval (SIGIR ’25). 592–601.                                                                 topic diffusion in social media. In 2011 IEEE International Conference on Intelligence
+[13] Xiangnan He, Kuan Deng, Xiang Wang, Yan Li, Yong-Dong Zhang, and Meng           and Security Informatics, ISI 2011. IEEE, 15–19.
+    Wang. 2020. LightGCN: Simplifying and Powering Graph Convolution Network        [36] Lianghao Xia, Yizhen Shao, Chao Huang, Yong Xu, Huance Xu, and Jian Pei.
+      for Recommendation. In SIGIR 2020. ACM, 639–648.                                        2023. Disentangled Graph Social Recommendation. In 39th IEEE International
+[14] Nathan Oken Hodas and Kristina Lerman. 2013. The Simple Rules of Social             Conference on Data Engineering, ICDE 2023. IEEE, 2332–2344.
+     Contagion. CoRR abs/1308.5015 (2013).  http://arxiv.org/abs/1308.5015                 [37] Cheng Yang, Maosong Sun, Haoran Liu, Shiyi Han, Zhiyuan Liu, and Huanbo
+[15] Mohammad Raihanul Islam, Sathappan Muthiah, Bijaya Adhikari, B. Aditya            Luan. 2021. Neural Diffusion Model for Microscopic Cascade Study. IEEE Trans.
+     Prakash, and Naren Ramakrishnan. 2018. DeepDiffuse: Predicting the ’Who’ and            Knowl. Data Eng. 33, 3 (2021), 1128–1139.
+    ’When’ in Cascades. In IEEE International Conference on Data Mining, ICDM 2018.        [38] Cheng Yang, Jian Tang, Maosong Sun, Ganqu Cui, and Zhiyuan Liu. 2019. Multi-
+     1055–1060.                                                                                  scale Information Diffusion Prediction with Reinforced Recurrent Networks.
+[16] Shuo Ji, Xiaodong Lu, Mingzhe Liu, Leilei Sun, Chuanren Liu, Bowen Du, and             In Proceedings of the Twenty-Eighth International Joint Conference on Artificial
+    Hui Xiong. 2023. Community-based Dynamic Graph Learning for Popularity                Intelligence, IJCAI 2019. 4033–4039.
+      Prediction. In KDD 2023. ACM, 930–940.                                               [39] Chunyuan Yuan, Jiacheng Li, Wei Zhou, Yijun Lu, Xiaodan Zhang, and Songlin
+[17] Xueqi Jia, Jiaxing Shang, Dajiang Liu, Haidong Zhang, and Wancheng Ni. 2022.           Hu. 2020. DyHGCN: A Dynamic Heterogeneous Graph Convolutional Network
+    HeDAN: Heterogeneous diffusion attention network for popularity prediction of             to Learn Users’ Dynamic Preferences for Information Diffusion Prediction. In
+     online content. Knowl. Based Syst. 254 (2022), 109659.                          ECML PKDD 2020, Vol. 12459. Springer, 347–363.
+[18] Runhao Jiang, Renchi Yang, and Wenqing Lin. 2025. Community-Aware So-        [40] Jing Zhang, Biao Liu, Jie Tang, Ting Chen, and Juanzi Li. 2013. Social Influence
+      cial Community Recommendation. In Proceedings of the 34th ACM International             Locality for Modeling Retweeting Behaviors. In IJCAI 2013, Proceedings of the
+     Conference on Information and Knowledge Management (CIKM ’25). 1179–1189.              23rd International Joint Conference on Artificial Intelligence. 2761–2767.
+[19] Pengfei Jiao, Hongqian Chen, Qing Bao, Wang Zhang, and Huaming Wu. 2024.        [41] Yingqi Zhao, Haiwei Zhang, Qijie Bai, Changli Nie, and Xiaojie Yuan. 2024.
+     Enhancing Multi-Scale Diffusion Prediction via Sequential Hypergraphs and Ad-         DHMAE: A Disentangled Hypergraph Masked Autoencoder for Group Recom-
+      versarial Learning. In Proceedings of the AAAI Conference on Artificial Intelligence,            mendation. In Proceedings of the 47th International ACM SIGIR Conference on
+      Vol. 38. 8571–8581.                                                                      Research and Development in Information Retrieval. 914–923.
+[20] Yiqiao Jin, Yeon-Chang Lee, Kartik Sharma, Meng Ye, Karan Sikka, Ajay Di-        [42] Erheng Zhong, Wei Fan, Junwei Wang, Lei Xiao, and Yong Li. 2012. ComSoc:
+     vakaran, and Srijan Kumar. 2023. Predicting information pathways across online             adaptive transfer of user behaviors over composite social network. In KDD ’12.
+     communities. In Proceedings of the 29th ACM SIGKDD Conference on Knowledge         ACM, 696–704.
+     Discovery and Data Mining. 1044–1056.                                                [43] Ting Zhong, Jienan Zhang, Zhangtao Cheng, Fan Zhou, and Xueqin Chen. 2024.
+[21] Junliang Li, Yajun Yang, Qinghua Hu, Xin Wang, and Hong Gao. 2023. Public            Information Diffusion Prediction via Cascade-Retrieved In-Context Learning.
+     Opinion Field Effect Fusion in Representation Learning for Trending Topics             In Proceedings of the 47th International ACM SIGIR Conference on Research and
+      Diffusion. In Thirty-seventh Conference on Neural Information Processing Systems.             Development in Information Retrieval. 2472–2476.
+[22] Xiaodong Lu, Shuo Ji, Le Yu, Leilei Sun, Bowen Du, and Tongyu Zhu. 2023.        [44] Huaijie Zhu, Wei Liu, Jian Yin, Mengxiang Wang, Jianliang Xu, Xin Huang, and
+     Continuous-Time Graph Learning for Cascade Popularity Prediction. In IJCAI           Wang-Chien Lee. 2022. Continuous Geo-Social Group Monitoring over Moving
+      2023. 2224–2232.                                                                          Users. In 38th IEEE International Conference on Data Engineering, ICDE 2022,
+                                                                                    Kuala Lumpur, Malaysia, May 9-12, 2022. IEEE, 312–324.

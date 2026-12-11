@@ -1,0 +1,65 @@
+WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates                                                                                    Zihan Feng et al.
+
+
+       Table 4: Ablation studies of key components.
+
+
+  Dataset          Quora                  Weibo
+
+  Metrics  Recall@100  NDCG@100  Recall@100  NDCG@100
+
+  w/o DG      0.3386         0.1374         0.1174         0.0634
+   w/o IB       0.3324         0.1294         0.1160         0.0611
+
+  w/o GI       0.3352         0.1308         0.1145         0.0621
+  w/o GS       0.3401         0.1311         0.1183         0.0642         Figure 5: Sensitivity to maximum group number 𝑘. “SA” indi-
+  w/o GO      0.3286         0.1254         0.1158         0.0609          cates Self-Attention. A few groups can be satisfiable.
+ GI→CD      0.3379         0.1291         0.1166         0.0616
+
+  GRID      0.3528        0.1416        0.1216        0.0685
+
+
+
+5.4  Ablation Study
+
+Exp-4: Ablation on Graph Modules. In Table 4, removing the De-
+noised Graph (DG) causes a severe performance drop, demonstrating
+that filtering noisy connections from the raw social graph is funda-
+mental to identifying coherent groups. Discarding the Information
+Bottleneck (IB) objective also hurts performance. By constraining
+representations to retain only group-relevant information, the IB
+term preserves meaningful behavioral regularities shared among          Figure 6: Hyperparameter sensitivity on {𝛼, |𝑛𝑠|, 𝛾}.
+group members, improving group identification.
+
+Exp-5: Ablation on Cascade Modules. Replacing our Group Iden-
+tification (GI) with fixed-budget random-sampling lowers perfor-     Exp-9: Impact of Negative Sample Size 𝑛𝑠. The number of nega-
+mance, proving the superiority of dynamic grouping over a generic       tive samples is crucial for our BPR-based group-wise loss. Fig. 6(b)
+historical context. Similarly, substituting our GroupSoftmax (GS)     shows performance peaking at a moderate value. Too few sam-
+with standard Softmax degrades performance, validating its im-      ples provide insufficient contrastive signal for the discriminative
+portance for modeling group-internal dynamics. Finally, using a       function, while too many can lead to diminishing returns at a high
+conventional next-user loss instead of our Group-wise Objective      computational cost. Notably, we find that larger datasets like Weibo,
+(GO) proves the inapplicability of the individual assumption.          with their vast candidate pools, benefit from more negative samples
+                                                                        to ensure a sufficiently diverse set of non-target instances.Exp-6: Comparison with Detected Community. We design a
+GI→CD variant, which replaces our dynamic grouping with prede-     Exp-10: Impact of BPR Margin 𝛾. The margin 𝛾sets the desired
+fined communities from the classical Louvain algorithm [2]. The      separation between positive and negative sample scores. As shown
+sharp performance decline shows that static communities are poor      in Fig. 6(c), a margin of 1.0 is optimal in our experiments. A small
+proxies for transient, cascade-specific diffusion groups, validating     margin provides a weak learning signal, resulting in a lack of dis-
+the need for dynamic grouping within each cascade.                   criminative power. Conversely, an overly large margin imposes an
+                                                                       excessively strict discrimination that causes training instability.
+5.5  Sensitivity Analysis
+                                               6  Conclusion and Future WorkExp-7: Impact of Group Tightness. Figure 5 analyzes the maxi-
+mum group number𝑘, which also controls the intra-group tightness      This paper introduces a paradigm shift to group-based informa-
+𝛿used in Theorem 1. Intuitively, increasing 𝑘decreases intra-group       tion diffusion prediction and presents a purpose-built GRID frame-
+variance and thus reduces 𝛿. We observe that a modest 𝑘(about      work. At its core, the GroupAttn module captures the influence in
+20–30) yields competitive performance, matching full self-attention       linear-time, supported by a theoretical error guarantee. This inno-
+while remaining substantially more efficient (see Table 3). Interest-      vation, combined with a noise-resilient graph embedding module
+ingly, although a smaller 𝑘theoretically increases the bound O(𝛿),     and a group-wise optimization objective, enables GRID to analyze
+in practice this reduction sometimes acts as a beneficial regularizer      long-context cascades without truncation. Extensive experiments
+that filters noisy, low-signal individual fluctuations.                   confirm its superiority in terms of quality, scalability, and efficiency.
+Exp-8: Impact of Denoised Pruning 𝛼. This parameter controls
+the aggressiveness of graph augmentation. As shown in Fig. 6(a),    Acknowledgments
+performance generally improves as more low-interactive edges      This work is partially supported by the National Key R&D Program
+are pruned. Our experiments indicate that pruning up to 10% of       of China (No. 2023YFB4503602), the National Natural Science Foun-
+edges consistently yields performance benefits. Moreover, pruning      dation of China (Nos. 62472304, 62436001), and the Hong Kong
+20% of edges maintains comparable performance while improving    RGC Projects (No. 12200424). We would also like to express our
+efficiency due to the sparser graph removing spurious connections.       gratitude to the anonymous reviewers for their valuable feedback.

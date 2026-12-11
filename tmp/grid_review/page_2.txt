@@ -1,0 +1,60 @@
+WWW ’26, April 13–17, 2026, Dubai, United Arab Emirates                                                                                    Zihan Feng et al.
+
+
+                                                               from noisy and incomplete diffusion evidence. The behavioral signal
+                                                                                                           (i.e., the cascade) contains stochastic adoptions that may not im-
+                                                                   ply influence, while the structural signal (i.e., the social graph) is
+                                                                                      rife with spurious or missing ties. Reliable identification, therefore,
+                                                                      requires jointly denoising and fusing both local and global views
+                                                                         to uncover genuine coordination patterns. (2) After group identifi-
+                                                                           cation, modeling their influence remains difficult in both scale and
+                                                                       representation. On the scale side, a group’s influence may span a
+                                                                 long diffusion history, yet existing models must truncate cascades
+                                                                          for efficiency, discarding early but decisive influences and biasing
+                                                                    the dynamics. On the representation side, group influence is more
+                                                                 than the sum of pairwise interactions; it also depends on collective
+Figure 1: Comparison of diffusion paradigms. Individual-      properties such as group size and roles. For instance, a few opinion
+level modeling assumes sequential one-to-one influence,      leaders may steer attention through credibility, whereas a large
+while group-level modeling captures collective, many-to-     crowd of minor participants can collectively amplify visibility—the
+many adoption. Colors and shapes denote distinct behaviors.     well-known “rumors can be frightening” phenomenon [3, 21, 34].
+                                                              These aspects highlight that influence arises from coordinated group
+                                                                     behavior over long temporal contexts, making inter-group modeling
+practical insights. More fundamentally, the individual prediction      both complex and computationally demanding. (3) Finally, rather
+paradigm misrepresents the nature of modern information spread.     than predicting a single next adopter, the model must forecast a
+While classic models assume sequential, one-to-one influence, em-       set of future participants forming a coherent diffusion group. This
+pirical evidence [5, 18, 20] suggests that diffusion influence is often      requires a group-wise objective that aligns optimization with col-
+a many-to-many or group-to-group process and is driven by collec-       lective semantics, rather than with isolated individual actions.
+tive exposure within influential groups, not just by isolated pairwise       To address these challenges, we propose GRID, an efficient and
+interactions. Furthermore, the stochastic nature of user behavior       effective framework for GRoup-based Information Diffusion pre-
+means that small differences in participation time are often incon-      diction. First, to improve group quality, GRID introduces a group-
+sequential noise in the overall diffusion process. However, existing      oriented graph representation module that prunes the social graph
+methods adopt the “winner-take-all” objective and only focus on       to highlight true influential pathways and applies a self-supervised
+the next one. For instance, in Fig. 1, if user 𝐵joins the diffusion       objective, inspired by the information bottleneck principle, to learn
+process just a few seconds after user 𝐴, we should not assume that      group-oriented user embeddings driven by true influential signals
+predicting only user 𝐴is right, yet user 𝐵is wrong. Consequently,      rather than spurious correlations. Second, to model inter-group influ-
+shifting the task objective from predicting only the next user 𝐴to      ence at scale, we design an efficient GroupAttn module that operates
+identifying a meaningful set of future participants, such as {𝐴, 𝐵,𝐶},     on a compact set of group representatives, rather than costly pair-
+is more practical for long-context information diffusion.              wise interactions. This reduces computational complexity from
+  Limitation 2: Efficiency-Effectiveness Trade-off: The focus      quadratic to linear in the cascade length, enabling GRID to ana-
+on individual, pairwise interactions has led to a significant trade-off      lyze long-context cascades over 10,000 without truncation, while
+between model effectiveness and computational efficiency. Mod-      preserving representational fidelity within a bounded error O(𝛿)
+els based on standard RNNs or Transformer architectures have to      to group tightness 𝛿. Third, to ensure that the identified groups
+process one-to-one pairwise interactions among participants, incur-     form coherent behavioral units rather than loose collections of in-
+ring a computational complexity that is at least quadratic (𝑂(𝑚2)       dividuals, we reformulate the prediction task itself. We carefully
+for a cascade of length 𝑚). This cost becomes prohibitive for long-      design a group-wise objective to guide the model optimization with
+context cascades with numerous participants. To remain feasible, a      both completeness and correctness of predicted diffusion groups. Ex-
+common practice is to truncate the cascade, considering only the      periments on real-world datasets validate the superiority of GRID:
+last 200 participants, as in [7–9, 19, 24, 27, 31, 39, 43]. However,        (i) Quality: It improves group prediction by an average of 10.65%
+this truncation inevitably overlooks long-range dependencies and      over ten SOTA competitors. (ii) Scalability: It increases the max-
+crucial influences, such as initial authors or key opinion leaders.     imum supported cascade length by 10× while baselines fail with
+   Motivated by these observations, we advocate a paradigm shift      out-of-memory errors. (iii) Efficiency: It is ∼30× faster in inference
+from individual-level to group-level modeling and formalize the     and uses nearly 60% less GPU memory than competitors.
+new task of Group-based Information Diffusion Prediction. This raises         Overall, the main contributions of this paper are as follows:
+a core question: How can we effectively identify and model the influ-       (1) We introduce and formalize the novel problem of group-based
+ence of dynamically formed groups within a diffusion process? Unlike      information diffusion prediction, providing a more general and
+static communities that persist over time, diffusion groups are tran-       practical paradigm. (2) We propose GRID, an efficient and effective
+sient and context-dependent, emerging within specific cascades as     framework with linear complexity and a provable error bound. The
+users coordinate around shared interests or events. This dynamic     framework is optimized with a group-wise objective to ensure the
+nature renders prior community-based methods inadequate, since      coherent and meaningful diffusion groups. (3) Experiments on four
+fixed communities fail to capture behavioral and temporal coher-      real-world datasets validate that GRID outperforms ten state-of-
+ence. (1) The first challenge lies in identifying such groups directly       the-art methods in terms of quality, scalability, and efficiency.

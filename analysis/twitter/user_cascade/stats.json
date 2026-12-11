@@ -1,0 +1,101 @@
+{
+  "scope": "all splits, observed + label; only participating users",
+  "stride": 1,
+  "window": 5,
+  "short_cascades": "one window",
+  "log": "natural",
+  "users": 11092,
+  "cascades": 3435,
+  "windows": 98855,
+  "positive_ppmi_edges": 284339,
+  "membership_edges": 112127,
+  "positive_pairs_in_one_cascade": 231497,
+  "positive_pairs_in_one_window": 68625,
+  "users_in_one_cascade": 616,
+  "ppmi_median": 4.75030794007222,
+  "tfidf_median": 0.052479444094449545,
+  "positive_pairs_with_recorded_social_tie": 20452,
+  "example_cascades": {
+    "train-134": [
+      9298,
+      7424,
+      2402,
+      2677
+    ],
+    "train-489": [
+      2659,
+      2677,
+      5427,
+      8807
+    ],
+    "train-1101": [
+      10520,
+      8807,
+      9298,
+      6251
+    ]
+  },
+  "local_positive_pairs": 20,
+  "shown_ppmi": [
+    {
+      "users": [
+        2677,
+        7424
+      ],
+      "weight": 6.782910537713886,
+      "windows": 1,
+      "distinct_cascades": 1
+    },
+    {
+      "users": [
+        7424,
+        9298
+      ],
+      "weight": 6.559766986399676,
+      "windows": 1,
+      "distinct_cascades": 1
+    },
+    {
+      "users": [
+        2677,
+        5427
+      ],
+      "weight": 6.477528888162705,
+      "windows": 2,
+      "distinct_cascades": 2
+    },
+    {
+      "users": [
+        8807,
+        9298
+      ],
+      "weight": 6.426235593775154,
+      "windows": 4,
+      "distinct_cascades": 2
+    },
+    {
+      "users": [
+        2402,
+        7424
+      ],
+      "weight": 6.029138735337506,
+      "windows": 1,
+      "distinct_cascades": 1
+    },
+    {
+      "users": [
+        5427,
+        8807
+      ],
+      "weight": 5.784381707602759,
+      "windows": 2,
+      "distinct_cascades": 2
+    }
+  ],
+  "example_membership": {
+    "user": 2677,
+    "cascade": "train-134",
+    "df": 6,
+    "weight": 1.548965513900284
+  }
+}
