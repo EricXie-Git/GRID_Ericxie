@@ -9,7 +9,8 @@ import torch
 MODEL_CONFIG_KEYS = ('dataset', 'dim', 'user_num', 'gnn_type', 'gnn_layers',
                      'clustering', 'grouping_space', 'group_num', 'n_heads', 'max_len', 'dropout',
                      'deterministic_eval', 'group_temperature', 'group_loss_weight', 'group_max_iter',
-                     'group_sep_weight', 'group_pref_weight', 'group_sep_scale', 'group_pref_ratio')
+                     'group_sep_weight', 'group_pref_weight', 'group_sep_scale', 'group_pref_ratio',
+                     'history_graph', 'history_weight', 'history_blocks', 'seed')
 
 
 def snapshot_state(model):
@@ -32,8 +33,13 @@ def load_checkpoint(path, model, args):
     config = checkpoint.get('model_config', {})
     if config:
         # 旧版几何分组检查点固定温度为 1，未包含群监督头。
-        config = {'group_temperature': 1.0, 'group_loss_weight': 0.0, 'group_max_iter': 10, **config}
+        config = {'history_graph': 'off', 'group_temperature': 1.0, 'group_loss_weight': 0.0, 'group_max_iter': 10, **config}
+    mode = config.get('history_graph', 'off')
     for key in MODEL_CONFIG_KEYS:
+        if mode == 'off' and key in ('history_weight', 'history_blocks'):
+            continue
+        if mode != 'shuffled' and key == 'seed':
+            continue
         if key not in config or not hasattr(args, key) or key in ('dropout', 'deterministic_eval'):
             continue
         if config[key] != getattr(args, key):

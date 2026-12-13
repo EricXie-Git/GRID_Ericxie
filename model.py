@@ -2,6 +2,7 @@ import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from math import sqrt
+from utils.History import HistoryEncoder
 
 from module import GroupAttn, KMeansLayer, GeometricKMeansLayer, WeightedPooling, GraphEncoder, SelfAttn, PositionEmbedding
 
@@ -13,6 +14,7 @@ class GRID(nn.Module):
 
         self.Embed = nn.Embedding(self.user_num, self.dim, padding_idx=0)
         self.GNN = GraphEncoder(args)
+        self.History = HistoryEncoder(args) if getattr(args, 'history_graph', 'off') != 'off' else None
 
         if args.clustering:
             self.geometric_grouping = getattr(args, 'grouping_space', 'euclidean') != 'euclidean'
@@ -35,15 +37,25 @@ class GRID(nn.Module):
         for weight in self.parameters():
             weight.data.uniform_(-stdv, stdv)
 
-    def forward(self, args, cascade, cas_mask, previous_mask, graph, first_label=None, return_groups=False, return_structure=False):
+    def embed_users(self, ids, graph, history_times=None):
+        initial_user = self.Embed.weight
+        ids = ids.long()
+        embeddings = F.embedding(ids, self.GNN(initial_user, graph))
+        if self.History is not None:
+            embeddings = embeddings + self.History(initial_user, ids, history_times)
+        return embeddings
+
+    def forward(self, args, cascade, cas_mask, previous_mask, graph, first_label=None, return_groups=False,
+                return_structure=False, history_times=None):
         if return_structure and not getattr(self, 'geometric_grouping', False):
             raise ValueError('Group structure losses require geometric grouping')
         predict_groups = return_groups or first_label is not None
         if predict_groups and self.group_loss_weight <= 0:
             raise ValueError('Set group_loss_weight > 0 to enable next-group prediction')
-        initial_user = self.Embed.weight
-        user_Embeddings = self.GNN(initial_user, graph)
-        casEmbed = F.embedding(cascade.long(), user_Embeddings)
+        # 辅助群监督的目标用户也使用同一时刻的表示，只将前缀用户送入分组。
+        ids = cascade if first_label is None else torch.cat((cascade, first_label[:, None]), dim=1)
+        embeddings = self.embed_users(ids, graph, history_times)
+        casEmbed = embeddings[:, :cascade.size(1)]
 
         if args.clustering:
             if self.geometric_grouping:
@@ -75,7 +87,7 @@ class GRID(nn.Module):
             output = (pred_users, logits)
             if first_label is not None:
                 with torch.no_grad():
-                    next_users = F.embedding(first_label.long(), user_Embeddings)
+                    next_users = embeddings[:, -1]
                     target = self.Grouping.next_group_targets(next_users, centers, active, first_label)
                 output = (*output, target, cluster_counts[:, :-1].argmax(dim=1))
         return (output, structure_losses) if return_structure else output

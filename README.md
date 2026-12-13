@@ -94,6 +94,20 @@ python data_preprocess.py --dataset weibo
 - 负例排除整个级联的用户；用户 ID 保持不变，0 为 PAD。
 - 输出另含处理报告和样本来源。训练加载器仍默认截断历史到 200 人、目标到 20 人。
 
+## 历史参与图
+
+在分组前，将历史参与向量加到社交图用户向量上。以下三组使用相同的验证集选模设置。
+
+```bash
+python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph off
+python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph real
+python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph shuffled
+```
+
+`off` 为默认值。`real` 使用真实参与边，`shuffled` 按 `--seed` 重排每张图的边，保留用户参与次数和级联人数。`--history_weight` 是固定融合权重，默认 1。
+
+启用时需要可跨级联比较的 `observed_timestamp` 和训练集的 `label_timestamp`。按训练级联结束顺序构建最多 `--history_blocks` 张累积图（默认 8）。每个样本只取严格早于可见前缀末尾的最近一张，尚未形成可用图时历史向量为零。
+
 ## 图结构分析
 
 分析社交图的层级性、树状特征、度分布及平均 δ-双曲性：
