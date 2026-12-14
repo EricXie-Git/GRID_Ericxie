@@ -10,7 +10,7 @@ MODEL_CONFIG_KEYS = ('dataset', 'dim', 'user_num', 'gnn_type', 'gnn_layers',
                      'clustering', 'grouping_space', 'group_num', 'n_heads', 'max_len', 'dropout',
                      'deterministic_eval', 'group_temperature', 'group_loss_weight', 'group_max_iter',
                      'group_sep_weight', 'group_pref_weight', 'group_sep_scale', 'group_pref_ratio',
-                     'history_graph', 'history_weight', 'history_blocks', 'seed')
+                     'history_graph', 'history_fusion', 'history_weight', 'seed')
 
 
 def snapshot_state(model):
@@ -33,10 +33,15 @@ def load_checkpoint(path, model, args):
     config = checkpoint.get('model_config', {})
     if config:
         # 旧版几何分组检查点固定温度为 1，未包含群监督头。
-        config = {'history_graph': 'off', 'group_temperature': 1.0, 'group_loss_weight': 0.0, 'group_max_iter': 10, **config}
+        config = {'history_graph': 'off', 'history_fusion': 'fixed', 'group_temperature': 1.0,
+                  'group_loss_weight': 0.0, 'group_max_iter': 10, **config}
     mode = config.get('history_graph', 'off')
+    if mode != 'off' and 'history_blocks' in config:
+        # 旧版仅保存了权重，时间分段图与当前的静态图语义不同。
+        logging.warning('Temporal history checkpoint: reusing weights with the static observed graph. '
+                        'Predictions may differ from the original run.')
     for key in MODEL_CONFIG_KEYS:
-        if mode == 'off' and key in ('history_weight', 'history_blocks'):
+        if mode == 'off' and key in ('history_weight', 'history_fusion'):
             continue
         if mode != 'shuffled' and key == 'seed':
             continue

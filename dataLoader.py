@@ -7,7 +7,6 @@ from torch_geometric.data import Data
 from pathlib import Path
 from typing import Optional, List
 from torch.utils.data import DataLoader, Dataset, RandomSampler, SequentialSampler
-from utils.History import prediction_time
 from utils.Setup import trans_to_cuda
 
 
@@ -46,17 +45,13 @@ def create_cascade_collate_fn(max_len):
         label_counts = torch.tensor(label_counts, dtype=torch.long)
         neg_counts = torch.tensor(neg_counts, dtype=torch.long)
 
-        data = {
+        return {
             'observed': observed_padded,
             'labels': labels,
             'label_count': label_counts,
             'negative_samples': negative_samples_padded,
             'neg_count': neg_counts
         }
-
-        if 'history_time' in batch[0]:
-            data['history_times'] = [item['history_time'] for item in batch]
-        return data
 
     return cascade_collate_fn
 
@@ -100,9 +95,6 @@ class CascadeData(Dataset):
 
         with open(dataPath, 'r') as cas_file:
             self.cascade_data = json.load(cas_file)
-        self.history_times = None
-        if getattr(args, 'history_graph', 'off') != 'off':
-            self.history_times = [prediction_time(row, self.max_len) for row in self.cascade_data]
 
     def __len__(self) -> int:
         return len(self.cascade_data)
@@ -130,8 +122,6 @@ class CascadeData(Dataset):
             negative_samples=negative_samples,
             label_count=len(labels)
         )
-        if self.history_times is not None:
-            data['history_time'] = self.history_times[idx]
         return data
 
     def get_labels(self, idx: int) -> List[int]:

@@ -14,14 +14,13 @@ from config import parse_args, setup_info
 from dataLoader import load_social_graph
 from model import GRID
 from utils.Checkpoint import load_checkpoint
-from utils.History import prediction_time
 
 
 @torch.inference_mode()
 def assignments(dataset, checkpoint, index):
     args = parse_args(['--dataset', dataset, '--deterministic_eval'])
     saved = torch.load(checkpoint, map_location='cpu', weights_only=True).get('model_config', {})
-    for key in ('history_graph', 'history_weight', 'history_blocks', 'seed'):
+    for key in ('history_graph', 'history_weight', 'history_fusion', 'seed'):
         if key in saved:
             setattr(args, key, saved[key])
     setup_info(args)
@@ -38,10 +37,7 @@ def assignments(dataset, checkpoint, index):
     for row, cascade in enumerate(cascades[start:start + args.batch_size]):
         prefix = cascade['observed'][:args.max_len]
         ids[row, :len(prefix)] = torch.tensor(prefix)
-    times = None
-    if model.History is not None:
-        times = [prediction_time(row, args.max_len) for row in cascades[start:start + len(ids)]]
-    embeddings = model.embed_users(ids, load_social_graph(args), times)
+    embeddings = model.embed_users(ids, load_social_graph(args))
     _, _, _, weights = model.Grouping(embeddings, ids == 0, return_assignments=True)
     row = index - start
     valid = ids[row] != 0

@@ -96,17 +96,21 @@ python data_preprocess.py --dataset weibo
 
 ## 历史参与图
 
-在分组前，将历史参与向量加到社交图用户向量上。以下三组使用相同的验证集选模设置。
+只用训练集完整的 `observed` 建一张静态用户–级联图，训练、验证和测试共用。每个用户在同一条级联中只计一次，忽略 PAD。训练样本可以用到自身及其他训练级联的观测记录，适用于离线实验。
 
 ```bash
-python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph off
-python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph real
-python main.py --dataset twitter --selection_split val --deterministic_eval --history_graph shuffled
+mkdir -p result_record
+common=(--dataset twitter --gnn_type lightgcn --grouping_space euclidean
+        --group_diagnostics --selection_split val --deterministic_eval --early_stop_after_warmup)
+python -u main.py "${common[@]}" --history_graph off 2>&1 | tee result_record/twitter_static_off.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion fixed 2>&1 | tee result_record/twitter_static_fixed.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion gate 2>&1 | tee result_record/twitter_static_gate.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion degree_gate 2>&1 | tee result_record/twitter_static_degree_gate.log
 ```
 
-`off` 为默认值。`real` 使用真实参与边，`shuffled` 按 `--seed` 重排每张图的边，保留用户参与次数和级联人数。`--history_weight` 是固定融合权重，默认 1。
+默认 `off` 运行原版 GRID。`real` 使用真实参与边，换成 `shuffled` 可保留用户参与次数和级联人数并按 `--seed` 打乱参与关系。已移除 `--history_blocks`。
 
-启用时需要可跨级联比较的 `observed_timestamp` 和训练集的 `label_timestamp`。按训练级联结束顺序构建最多 `--history_blocks` 张累积图（默认 8）。每个样本只取严格早于可见前缀末尾的最近一张，尚未形成可用图时历史向量为零。
+分组前按 $z_u=z_u^S+g_u z_u^H$ 融合。默认 `fixed` 使用 `--history_weight`（默认 1）。`gate` 根据社交和历史向量学习标量权重，`degree_gate` 额外输入 $\log(1+d_u)$，其中 $d_u$ 为用户参与的训练级联数。无历史用户只用社交向量。
 
 ## 图结构分析
 

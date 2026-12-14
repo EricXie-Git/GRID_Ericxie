@@ -21,15 +21,14 @@ from model import GRID
 class _ModelWrapper(torch.nn.Module):
     """Wraps GRID to expose only tensor inputs for FLOPs profiling."""
 
-    def __init__(self, model, args, graph, history_times):
+    def __init__(self, model, args, graph):
         super().__init__()
         self.model = model
         self.args = args
         self.graph = graph
-        self.history_times = history_times
 
     def forward(self, cascade, cas_mask, previous_mask):
-        return self.model(self.args, cascade, cas_mask, previous_mask, self.graph, history_times=self.history_times)
+        return self.model(self.args, cascade, cas_mask, previous_mask, self.graph)
 
 
 def _measure_complexity(model, args, graph, sample_batch):
@@ -41,8 +40,7 @@ def _measure_complexity(model, args, graph, sample_batch):
 
     try:
         cascade, cas_mask, *_, previous_mask = batch_process(args, sample_batch)
-        times = sample_batch.get('history_times')
-        wrapper = _ModelWrapper(model, args, graph, times[:1] if times is not None else None).eval()
+        wrapper = _ModelWrapper(model, args, graph).eval()
         with torch.no_grad():
             flops, _ = profile(
                 wrapper,
@@ -72,13 +70,13 @@ def _measure_inference_time(model, args, graph, dataloader, num_batches=50):
                 t0 = torch.cuda.Event(enable_timing=True)
                 t1 = torch.cuda.Event(enable_timing=True)
                 t0.record()
-                model(args, cascade, cas_mask, previous_mask, graph, history_times=batch.get('history_times'))
+                model(args, cascade, cas_mask, previous_mask, graph)
                 t1.record()
                 torch.cuda.synchronize()
                 elapsed_ms = t0.elapsed_time(t1)
             else:
                 ts = time.perf_counter()
-                model(args, cascade, cas_mask, previous_mask, graph, history_times=batch.get('history_times'))
+                model(args, cascade, cas_mask, previous_mask, graph)
                 elapsed_ms = (time.perf_counter() - ts) * 1000.0
 
             times_ms.append(elapsed_ms / batch_size)
@@ -115,7 +113,7 @@ def efficiency_test(args):
             if i >= 3:
                 break
             cascade, cas_mask, *_, previous_mask = batch_process(args, batch)
-            model(args, cascade, cas_mask, previous_mask, graph, history_times=batch.get('history_times'))
+            model(args, cascade, cas_mask, previous_mask, graph)
     if torch.cuda.is_available():
         torch.cuda.synchronize()
 

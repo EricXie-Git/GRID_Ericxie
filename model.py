@@ -14,7 +14,6 @@ class GRID(nn.Module):
 
         self.Embed = nn.Embedding(self.user_num, self.dim, padding_idx=0)
         self.GNN = GraphEncoder(args)
-        self.History = HistoryEncoder(args) if getattr(args, 'history_graph', 'off') != 'off' else None
 
         if args.clustering:
             self.geometric_grouping = getattr(args, 'grouping_space', 'euclidean') != 'euclidean'
@@ -32,29 +31,35 @@ class GRID(nn.Module):
                 raise ValueError('Next-group prediction requires geometric grouping')
             self.GroupQuery = nn.Linear(self.dim, self.dim, bias=False)
 
+        # 单独初始化历史分支，保持各组主干的初始权重和采样随机序列一致。
+        self.History = None
+        if getattr(args, 'history_graph', 'off') != 'off':
+            with torch.random.fork_rng(devices=[]):
+                self.History = HistoryEncoder(args)
+
     def reset_parameters(self):
         stdv = 1.0 / sqrt(self.dim)
         for weight in self.parameters():
             weight.data.uniform_(-stdv, stdv)
 
-    def embed_users(self, ids, graph, history_times=None):
+    def embed_users(self, ids, graph):
         initial_user = self.Embed.weight
         ids = ids.long()
         embeddings = F.embedding(ids, self.GNN(initial_user, graph))
         if self.History is not None:
-            embeddings = embeddings + self.History(initial_user, ids, history_times)
+            embeddings = self.History(initial_user, ids, embeddings)
         return embeddings
 
     def forward(self, args, cascade, cas_mask, previous_mask, graph, first_label=None, return_groups=False,
-                return_structure=False, history_times=None):
+                return_structure=False):
         if return_structure and not getattr(self, 'geometric_grouping', False):
             raise ValueError('Group structure losses require geometric grouping')
         predict_groups = return_groups or first_label is not None
         if predict_groups and self.group_loss_weight <= 0:
             raise ValueError('Set group_loss_weight > 0 to enable next-group prediction')
-        # 辅助群监督的目标用户也使用同一时刻的表示，只将前缀用户送入分组。
+        # 辅助群监督的目标用户也使用相同的融合方式，只有前缀用户参与分组。
         ids = cascade if first_label is None else torch.cat((cascade, first_label[:, None]), dim=1)
-        embeddings = self.embed_users(ids, graph, history_times)
+        embeddings = self.embed_users(ids, graph)
         casEmbed = embeddings[:, :cascade.size(1)]
 
         if args.clustering:

@@ -57,7 +57,7 @@ def train(args):
             cascade, cas_mask, labels_padded, label_mask, negative_samples, neg_mask, first_label, previous_mask = batch_process(args, batch)
             output = model(args, cascade, cas_mask, previous_mask, graph,
                            first_label=first_label if model.group_loss_weight > 0 else None,
-                           return_structure=use_structure, history_times=batch.get('history_times'))
+                           return_structure=use_structure)
             if use_structure:
                 output, (sep_loss, pref_loss) = output
             if model.group_loss_weight > 0:
@@ -151,12 +151,11 @@ def inference(args, model, dataloader, graph):
         for batch in dataloader:
             cascade, cas_mask, labels, _, _, _, first_label, previous_mask = batch_process(args, batch)
             if group_hits is not None:
-                pred_users, logits, target, largest = model(
-                    args, cascade, cas_mask, previous_mask, graph, first_label, history_times=batch.get('history_times'))
+                pred_users, logits, target, largest = model(args, cascade, cas_mask, previous_mask, graph, first_label)
                 group_hits += torch.stack(((logits.argmax(dim=1) == target).sum(),
                                            (largest == target).sum(), (target != -100).sum()))
             else:
-                pred_users = model(args, cascade, cas_mask, previous_mask, graph, history_times=batch.get('history_times'))
+                pred_users = model(args, cascade, cas_mask, previous_mask, graph)
 
             batch_scores, batch_size = metrics.compute_recall_ndcg_multi_label(pred_users, labels)
 

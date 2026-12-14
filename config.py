@@ -23,9 +23,10 @@ def parse_args(argv=None) -> argparse.Namespace:
 
     model_group = parser.add_argument_group('Model Hyperparameters')
     model_group.add_argument('--history_graph', choices=['off', 'real', 'shuffled'], default='off',
-                             help='Add earlier training participation to user embeddings')
-    model_group.add_argument('--history_weight', type=float, default=1.0, help='Fixed weight of the history embedding')
-    model_group.add_argument('--history_blocks', type=int, default=8, help='Maximum number of cumulative history graphs')
+                             help='Build a static graph from observed users in training cascades')
+    model_group.add_argument('--history_fusion', choices=['fixed', 'gate', 'degree_gate'], default='fixed',
+                             help='Fixed weight or a learned gate with optional log participation count')
+    model_group.add_argument('--history_weight', type=float, default=1.0, help='History coefficient for fixed fusion')
     model_group.add_argument('--clustering', type=bool, default=True, help="Apply grouping with K-Means before sequence attention")
     model_group.add_argument('--grouping_space', choices=['euclidean', 'euclidean_matched', 'hyperbolic'], default='euclidean',
                              help='Use original GRID grouping or compare matched Euclidean/Lorentz soft K-Means')
@@ -58,8 +59,13 @@ def parse_args(argv=None) -> argparse.Namespace:
     checkpoint_group.add_argument('--epsilon', type=float, default=0.3, help="Reserved argument; not used by the current training or evaluation pipeline")
 
     args = parser.parse_args(argv)
-    if args.history_blocks < 1 or not math.isfinite(args.history_weight) or args.history_weight < 0:
-        parser.error('history_blocks must be positive and history_weight must be finite and nonnegative')
+    if not math.isfinite(args.history_weight) or args.history_weight < 0:
+        parser.error('history_weight must be finite and nonnegative')
+    if args.history_fusion != 'fixed':
+        if args.history_graph == 'off':
+            parser.error('gated fusion requires --history_graph real or shuffled')
+        if args.history_weight != 1.0:
+            parser.error('--history_weight only applies to --history_fusion fixed')
     if args.history_graph != 'off' and args.max_len < 1:
         parser.error('history_graph requires a positive max_len')
     if args.patience < 1:
