@@ -608,4 +608,17 @@ bad实验结果，坏坏坏
 
 
 
+## 更改实验（临时标题）
+``` bash
+common=(--dataset twitter --gnn_type lightgcn --grouping_space euclidean
+        --group_diagnostics --selection_split val --deterministic_eval --early_stop_after_warmup)
+python -u main.py "${common[@]}" --history_graph off 2>&1 | tee result_record/twitter_static_off.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion fixed 2>&1 | tee result_record/twitter_static_fixed.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion gate 2>&1 | tee result_record/twitter_static_gate.log
+python -u main.py "${common[@]}" --history_graph real --history_fusion degree_gate 2>&1 | tee result_record/twitter_static_degree_gate.log
+```
+
+
+
+
 
