@@ -94,21 +94,36 @@ python data_preprocess.py --dataset weibo
 - 负例排除整个级联的用户；用户 ID 保持不变，0 为 PAD。
 - 输出另含处理报告和样本来源。训练加载器仍默认截断历史到 200 人、目标到 20 人。
 
-## 历史参与图
+## 分组修正和历史参与图
 
-只用训练集完整的 `observed` 建一张静态用户–级联图，训练、验证和测试共用。每个用户在同一条级联中只计一次，忽略 PAD。训练样本可以用到自身及其他训练级联的观测记录，适用于离线实验。
+原版欧氏分组的两个修正默认关闭。`--fix_group_padding` 排除 PAD，末尾占位群权重为零。`--fix_group_attention` 屏蔽无效群，保留原有因果掩码。开启 `--group_diagnostics` 后，`mean_max_attention` 表示各查询群的平均最大注意力，`query_tv` 表示各查询群相对同一头平均注意力分布的平均总变差距离，包含因果掩码的影响。
+
+在项目根目录用 Bash 运行。先比较四组分组设置，再把 `fixes` 设为选定的开关做历史图对照。
 
 ```bash
 mkdir -p result_record
 common=(--dataset twitter --gnn_type lightgcn --grouping_space euclidean
         --group_diagnostics --selection_split val --deterministic_eval --early_stop_after_warmup)
-python -u main.py "${common[@]}" --history_graph off 2>&1 | tee result_record/twitter_static_off.log
-python -u main.py "${common[@]}" --history_graph real --history_fusion fixed 2>&1 | tee result_record/twitter_static_fixed.log
-python -u main.py "${common[@]}" --history_graph real --history_fusion gate 2>&1 | tee result_record/twitter_static_gate.log
-python -u main.py "${common[@]}" --history_graph real --history_fusion degree_gate 2>&1 | tee result_record/twitter_static_degree_gate.log
+run_twitter_grid() {
+    local name="$1"
+    shift
+    python -u main.py "${common[@]}" "$@" 2>&1 | tee "result_record/twitter_${name}.log"
+}
+run_twitter_grid fix_off
+run_twitter_grid fix_padding --fix_group_padding
+run_twitter_grid fix_attention --fix_group_attention
+run_twitter_grid fix_both --fix_group_padding --fix_group_attention
+
+fixes=(--fix_group_padding --fix_group_attention)
+run_twitter_grid fixed_real "${fixes[@]}" --history_graph real --history_fusion fixed
+for edges in binary tfidf ppmi both; do
+    run_twitter_grid "mdfi_${edges}" "${fixes[@]}" --history_graph mdfi --mdfi_edges "$edges" --history_fusion fixed
+done
 ```
 
-默认 `off` 运行原版 GRID。`real` 使用真实参与边，换成 `shuffled` 可保留用户参与次数和级联人数并按 `--seed` 打乱参与关系。已移除 `--history_blocks`。
+历史图仅用训练集完整的 `observed`，忽略 PAD，训练、验证和测试共用，适用于离线实验。`--history_graph` 默认 `off`。`real` 使用去重的参与边做两跳聚合，`shuffled` 按种子打乱参与关系并保留双方度数。
+
+`mdfi` 借鉴 MDFI 第 4.1 节，复用用户初始向量，单独学习级联向量，用带自环的两层 GCN 编码。`--mdfi_edges` 选择二值参与边（`binary`）、TF-IDF 参与边（`tfidf`）、二值参与边加 PPMI 用户边（`ppmi`）或 TF-IDF 加 PPMI（`both`，默认）。TF 按参与次数计算，非正 IDF 不建边。`--ppmi_window` 默认 3，步长 1，短级联按一个窗口处理。
 
 分组前按 $z_u=z_u^S+g_u z_u^H$ 融合。默认 `fixed` 使用 `--history_weight`（默认 1）。`gate` 根据社交和历史向量学习标量权重，`degree_gate` 额外输入 $\log(1+d_u)$，其中 $d_u$ 为用户参与的训练级联数。无历史用户只用社交向量。
 

@@ -17,6 +17,7 @@ class GRID(nn.Module):
 
         if args.clustering:
             self.geometric_grouping = getattr(args, 'grouping_space', 'euclidean') != 'euclidean'
+            self.fix_group_attention = getattr(args, 'fix_group_attention', False)
             self.Grouping = GeometricKMeansLayer(args) if self.geometric_grouping else KMeansLayer(args)
             self.GroupAttn = GroupAttn(args)
         else:
@@ -72,8 +73,8 @@ class GRID(nn.Module):
                 casEmbed, cluster_mask, cluster_counts = grouped[:3]
             else:
                 casEmbed, cluster_mask, cluster_counts = self.Grouping(casEmbed, cas_mask)
-            # 新分组返回有效群掩码；注意力需要 PAD 掩码，池化需要有效群掩码。
-            pad_mask = ~cluster_mask if self.geometric_grouping else cluster_mask
+            # 池化使用有效群掩码，注意力需要相反的屏蔽掩码。原版行为单独保留作对照。
+            pad_mask = ~cluster_mask if self.geometric_grouping or self.fix_group_attention else cluster_mask
             h_c = self.GroupAttn(casEmbed, pad_mask, cluster_counts)
             h = self.Pooling(h_c, cluster_mask, cluster_counts)
         else:

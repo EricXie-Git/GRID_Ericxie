@@ -145,6 +145,7 @@ def inference(args, model, dataloader, graph):
 
     group_hits = torch.zeros(3, device=device, dtype=torch.long) if model.group_loss_weight > 0 else None
     grouping_stats = None
+    attention_stats = None
     total_samples = 0
 
     with torch.no_grad():
@@ -165,6 +166,10 @@ def inference(args, model, dataloader, graph):
             stats = getattr(getattr(model, 'Grouping', None), 'eval_stats', None)
             if stats is not None:
                 grouping_stats = stats if grouping_stats is None else grouping_stats + stats
+            if getattr(args, 'group_diagnostics', False):
+                stats = model.GroupAttn.encoder.eval_stats
+                if stats is not None:
+                    attention_stats = stats if attention_stats is None else attention_stats + stats
             total_samples += batch_size
 
     if grouping_stats is not None:
@@ -179,6 +184,10 @@ def inference(args, model, dataloader, graph):
                 reached, eligible = pref
                 print(f' Group preference: ratio_target_met={int(reached)}/{int(eligible)}, '
                       f'target={model.Grouping.structure.ratio:g}')
+    if attention_stats is not None:
+        peak, tv, queries = attention_stats.tolist()
+        print(f' Group attention: mean_max_attention={peak / max(1, queries):.5f}, '
+              f'query_tv={tv / max(1, queries):.5f}')
     if group_hits is not None:
         correct, baseline, valid = group_hits.tolist()
         print(f' Next group: accuracy={correct / valid if valid else float("nan"):.4f}, '

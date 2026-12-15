@@ -1,6 +1,7 @@
 """静态历史图、融合开关和检查点的回归检查。"""
 
 import json
+import math
 import tempfile
 import unittest
 from pathlib import Path
@@ -13,6 +14,7 @@ from dataLoader import CascadeData, create_cascade_collate_fn
 from model import GRID
 from utils.Checkpoint import save_checkpoint, load_checkpoint, snapshot_state
 from utils.History import HistoryEncoder
+from utils.MDFI import ppmi_edges
 
 
 class HistoryTest(unittest.TestCase):
@@ -44,6 +46,60 @@ class HistoryTest(unittest.TestCase):
         fused[0, 0].sum().backward()
         self.assertGreater(x.grad[2].abs().sum().item(), 0)
         self.assertFalse(x.grad[4:].any())
+
+    def test_ppmi_counts_windows_not_repeated_users(self):
+        # 窗口为 [1,1,2]、[1,2,3]、[4,5]。前两个窗口共享用户对 (1,2)。
+        edges = {(u, v): w for u, v, w in ppmi_edges([[1, 1, 2, 3], [4, 5]], 3)}
+        self.assertEqual(set(edges), {(1, 2), (1, 3), (2, 3), (4, 5)})
+        self.assertAlmostEqual(edges[1, 2], math.log(1.5))
+        self.assertAlmostEqual(edges[4, 5], math.log(3))
+        self.assertFalse(list(ppmi_edges([[1, 2], [1, 3], [2, 3]], 2)))
+
+    def test_mdfi_weights_and_isolated_users(self):
+        args = self.args
+        args.history_graph = 'mdfi'
+        for edges in ('binary', 'tfidf', 'ppmi', 'both'):
+            args.mdfi_edges = edges
+            encoder = HistoryEncoder(args)
+            graph = encoder.matrix.to_dense()
+            torch.testing.assert_close(graph, graph.t())
+            # 自环原始权重为 1，可通过归一化后的对角线还原原始边权。
+            def weight(u, v):
+                return (graph[u, v] / (graph[u, u] * graph[v, v]).sqrt()).item()
+            tfidf = edges in ('tfidf', 'both')
+            self.assertAlmostEqual(weight(1, args.user_num), 2 / 3 * math.log(5 / 3) if tfidf else 1, places=5)
+            self.assertAlmostEqual(weight(2, args.user_num), math.log(5 / 2) / 3 if tfidf else 1, places=5)
+            self.assertAlmostEqual(weight(1, 2), math.log(5 / 2) if edges in ('ppmi', 'both') else 0, places=5)
+            self.assertFalse(graph[[0, 11]].any())
+            ids = torch.tensor([[0, 11]])
+            social = torch.randn(1, 2, args.dim)
+            fused = encoder(torch.randn(args.user_num, args.dim), ids, social)
+            torch.testing.assert_close(fused, social, rtol=0, atol=0)
+
+    def test_mdfi_checkpoint_and_gradients(self):
+        args = self.args
+        args.history_graph, args.history_fusion = 'mdfi', 'degree_gate'
+        args.fix_group_padding = args.fix_group_attention = True
+        model = GRID(args).eval()
+        ids = torch.tensor([[1, 0], [4, 5]])
+        inputs = (args, ids, ids == 0, torch.zeros(2, args.user_num), self.graph)
+        scores = model(*inputs)
+        scores.square().sum().backward()
+        for p in model.History.mdfi.parameters():
+            self.assertTrue(torch.isfinite(p.grad).all())
+            self.assertGreater(p.grad.abs().sum().item(), 0)
+        path = self.path.with_suffix('.pt')
+        save_checkpoint(path, snapshot_state(model), args, 1, {})
+        rebuilt = GRID(args).eval()
+        load_checkpoint(path, rebuilt, args)
+        torch.testing.assert_close(rebuilt(*inputs), scores)
+        for key, value in [('fix_group_padding', False), ('fix_group_attention', False),
+                           ('mdfi_edges', 'binary'), ('ppmi_window', 4)]:
+            original = getattr(args, key)
+            setattr(args, key, value)
+            with self.assertRaisesRegex(ValueError, key):
+                load_checkpoint(path, rebuilt, args)
+            setattr(args, key, original)
 
     def test_shuffling_preserves_degrees(self):
         real = HistoryEncoder(self.args)

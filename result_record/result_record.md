@@ -608,7 +608,7 @@ bad实验结果，坏坏坏
 
 
 
-## 更改实验（临时标题）
+## 使用用于训练的所有级联构建图、改进自适应门控融合权重机制
 ``` bash
 common=(--dataset twitter --gnn_type lightgcn --grouping_space euclidean
         --group_diagnostics --selection_split val --deterministic_eval --early_stop_after_warmup)
@@ -618,7 +618,17 @@ python -u main.py "${common[@]}" --history_graph real --history_fusion gate 2>&1
 python -u main.py "${common[@]}" --history_graph real --history_fusion degree_gate 2>&1 | tee result_record/twitter_static_degree_gate.log
 ```
 
+| 实验 | Recall@50 | Recall@100 | NDCG@50 | NDCG@100 |
+|---|---:|---:|---:|---:|
+| 原版 GRID | 0.25662 | **0.29928** | 0.19447 | 0.20835 |
+| 上一轮时间分段图 | 0.24340 | 0.28828 | 0.19001 | 0.20355 |
+| 静态图 + 固定权重 | 0.25920 | 0.29384 | 0.20515 | 0.21707 |
+| 静态图 + 自适应门控 | **0.26058** | 0.29650 | 0.20649 | **0.21829** |
+| 静态图 + 历史丰富度门控 | 0.26024 | 0.29529 | **0.20656** | 0.21821 |
 
-
-
+| 实验 | Recall@50 | Recall@100 | NDCG@50 | NDCG@100 |
+|---|---:|---:|---:|---:|
+| 固定权重 | +1.01% | -1.82% | +5.49% | +4.19% |
+| 自适应门控 | +1.54% | -0.93% | +6.18% | +4.77% |
+| 历史丰富度门控 | +1.41% | -1.33% | +6.22% | +4.73% |
 

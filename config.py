@@ -22,8 +22,11 @@ def parse_args(argv=None) -> argparse.Namespace:
     learning_group.add_argument('--weight_decay', type=float, default=1e-4, help="Reserved weight-decay argument; the current optimizer setup uses a fixed value in utils/Optim.py")
 
     model_group = parser.add_argument_group('Model Hyperparameters')
-    model_group.add_argument('--history_graph', choices=['off', 'real', 'shuffled'], default='off',
+    model_group.add_argument('--history_graph', choices=['off', 'real', 'shuffled', 'mdfi'], default='off',
                              help='Build a static graph from observed users in training cascades')
+    model_group.add_argument('--mdfi_edges', choices=['binary', 'tfidf', 'ppmi', 'both'], default='both',
+                             help='MDFI ablation: binary participation, TF-IDF, binary + PPMI, or TF-IDF + PPMI')
+    model_group.add_argument('--ppmi_window', type=int, default=3, help='Number of observed positions per PPMI window')
     model_group.add_argument('--history_fusion', choices=['fixed', 'gate', 'degree_gate'], default='fixed',
                              help='Fixed weight or a learned gate with optional log participation count')
     model_group.add_argument('--history_weight', type=float, default=1.0, help='History coefficient for fixed fusion')
@@ -38,6 +41,8 @@ def parse_args(argv=None) -> argparse.Namespace:
     model_group.add_argument('--group_sep_scale', type=float, default=0.5, help='Margin relative to mean user distance')
     model_group.add_argument('--group_pref_ratio', type=float, default=2.0, help='Target first/second assignment ratio')
     model_group.add_argument('--group_diagnostics', action='store_true', help='Log initial/final assignment confidence and center distances')
+    model_group.add_argument('--fix_group_padding', action='store_true', help='Exclude PAD from original GRID group updates and counts')
+    model_group.add_argument('--fix_group_attention', action='store_true', help='Mask inactive group keys in original GRID attention')
     model_group.add_argument('--bpr_margin', type=float, default=0.5, help="Margin used by the BPR term in the hybrid loss")
     model_group.add_argument('--neg_num', type=int, default=100, help="Maximum number of negative samples drawn per cascade")
     model_group.add_argument('--gnn_type', type=str, default='lightgcn', choices=['gat', 'gcn', 'sage', 'lightgcn', 'lorentz_lightgcn'], help="Backbone used by the social graph encoder")
@@ -59,11 +64,20 @@ def parse_args(argv=None) -> argparse.Namespace:
     checkpoint_group.add_argument('--epsilon', type=float, default=0.3, help="Reserved argument; not used by the current training or evaluation pipeline")
 
     args = parser.parse_args(argv)
+    if args.fix_group_padding or args.fix_group_attention:
+        if not args.clustering or args.grouping_space != 'euclidean':
+            parser.error('group fixes apply only to original GRID (--grouping_space euclidean)')
+    if args.history_graph != 'mdfi' and args.mdfi_edges != 'both':
+        parser.error('--mdfi_edges requires --history_graph mdfi')
+    if args.ppmi_window < 2:
+        parser.error('ppmi_window must be at least 2')
+    if args.ppmi_window != 3 and (args.history_graph != 'mdfi' or args.mdfi_edges not in ('ppmi', 'both')):
+        parser.error('--ppmi_window requires --history_graph mdfi with PPMI edges')
     if not math.isfinite(args.history_weight) or args.history_weight < 0:
         parser.error('history_weight must be finite and nonnegative')
     if args.history_fusion != 'fixed':
         if args.history_graph == 'off':
-            parser.error('gated fusion requires --history_graph real or shuffled')
+            parser.error('gated fusion requires --history_graph real, shuffled or mdfi')
         if args.history_weight != 1.0:
             parser.error('--history_weight only applies to --history_fusion fixed')
     if args.history_graph != 'off' and args.max_len < 1:

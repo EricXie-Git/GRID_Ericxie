@@ -16,7 +16,7 @@ import main
 from config import parse_args
 from dataLoader import batch_process
 from model import GRID
-from module import Combined_Loss
+from module import Combined_Loss, GroupTrm, KMeansLayer
 from utils.Checkpoint import snapshot_state, save_checkpoint, load_checkpoint
 from utils.Optim import build_optimizer
 
@@ -70,6 +70,53 @@ class GridTest(unittest.TestCase):
                     optimizer.step()
                     scheduler.step()
                     self.assertFalse(torch.equal(before, model.Predictor.weight))
+
+    def test_padding_fix_preserves_groups_and_gradients(self):
+        self.args.fix_group_padding = True
+        layer = KMeansLayer(self.args).eval()
+        x = torch.randn(2, 7, self.args.dim, requires_grad=True)
+        mask = torch.tensor([[False] * 3 + [True] * 4, [True] * 7])
+        groups, active, counts, weights = layer(x, mask, return_assignments=True)
+        short = layer(x[:1, :3], mask[:1, :3])
+        torch.testing.assert_close(groups[:1], short[0])
+        torch.testing.assert_close(counts.sum(1), torch.tensor([3., 0.]))
+        torch.testing.assert_close(weights.sum(2), (~mask).float())
+        self.assertFalse(active[1].any() or active[:, -1].any())
+        groups.square().sum().backward()
+        self.assertFalse(x.grad[mask].any())
+        self.assertGreater(x.grad[~mask].abs().sum().item(), 0)
+
+    def test_strict_mask_and_empty_attention_rows(self):
+        layer = GroupTrm(2, 1, strict_mask=True).eval()
+        q = torch.tensor([[[1., 0.], [-1., 0.], [1., 0.]]])
+        keys = torch.tensor([[[1., 0.], [-1., 0.], [0., 1.]]])
+        values = torch.eye(3).unsqueeze(0)
+        mask = torch.tensor([[[False, False, True]] * 2 + [[True] * 3]])
+        weights = layer.scaled_dot_product_attention(q, keys, values, mask, torch.ones(1, 1, 3))
+        self.assertGreater(weights[0, 0, 0], weights[0, 1, 0])
+        self.assertFalse(weights[mask].any())
+        self.assertTrue(torch.isfinite(weights).all())
+
+    def test_independent_group_fixes(self):
+        args = self.args
+        args.group_diagnostics = True
+        ids = self.batch['observed'][:1]
+        for padding in (False, True):
+            for attention in (False, True):
+                with self.subTest(padding=padding, attention=attention):
+                    args.fix_group_padding, args.fix_group_attention = padding, attention
+                    model = GRID(args).eval()
+                    inputs = []
+                    model.GroupAttn.register_forward_pre_hook(lambda mod, values: inputs.append(values))
+                    scores = model(args, ids, ids == 0, torch.zeros(1, args.user_num), self.graph)
+                    _, mask, counts = inputs[0]
+                    active = counts > 1e-6
+                    self.assertTrue(torch.equal(mask, ~active if attention else active))
+                    self.assertAlmostEqual(counts.sum().item(), 3.0 if padding else 5.0, places=5)
+                    # 屏蔽全部有效键时，各查询退化为相同的按人数加权分布。
+                    _, tv, n = model.GroupAttn.encoder.eval_stats
+                    self.assertEqual((tv / n > 1e-5).item(), attention)
+                    self.assertTrue(torch.isfinite(scores).all())
 
     def test_checkpoint_roundtrip_and_validation(self):
         args = self.args

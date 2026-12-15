@@ -10,7 +10,8 @@ MODEL_CONFIG_KEYS = ('dataset', 'dim', 'user_num', 'gnn_type', 'gnn_layers',
                      'clustering', 'grouping_space', 'group_num', 'n_heads', 'max_len', 'dropout',
                      'deterministic_eval', 'group_temperature', 'group_loss_weight', 'group_max_iter',
                      'group_sep_weight', 'group_pref_weight', 'group_sep_scale', 'group_pref_ratio',
-                     'history_graph', 'history_fusion', 'history_weight', 'seed')
+                     'fix_group_padding', 'fix_group_attention', 'history_graph', 'history_fusion',
+                     'history_weight', 'mdfi_edges', 'ppmi_window', 'seed')
 
 
 def snapshot_state(model):
@@ -33,7 +34,8 @@ def load_checkpoint(path, model, args):
     config = checkpoint.get('model_config', {})
     if config:
         # 旧版几何分组检查点固定温度为 1，未包含群监督头。
-        config = {'history_graph': 'off', 'history_fusion': 'fixed', 'group_temperature': 1.0,
+        config = {'fix_group_padding': False, 'fix_group_attention': False,
+                  'history_graph': 'off', 'history_fusion': 'fixed', 'group_temperature': 1.0,
                   'group_loss_weight': 0.0, 'group_max_iter': 10, **config}
     mode = config.get('history_graph', 'off')
     if mode != 'off' and 'history_blocks' in config:
@@ -42,6 +44,10 @@ def load_checkpoint(path, model, args):
                         'Predictions may differ from the original run.')
     for key in MODEL_CONFIG_KEYS:
         if mode == 'off' and key in ('history_weight', 'history_fusion'):
+            continue
+        if key in ('mdfi_edges', 'ppmi_window') and mode != 'mdfi':
+            continue
+        if key == 'ppmi_window' and config.get('mdfi_edges') not in ('ppmi', 'both'):
             continue
         if mode != 'shuffled' and key == 'seed':
             continue

@@ -1,10 +1,12 @@
-"""用训练集的观测用户构建静态二部图，并融合社交表示与历史参与表示。"""
+"""用训练集的观测用户构建静态历史图，并融合社交表示与历史参与表示。"""
 
 import json
 import random
 
 import torch
 from torch import nn
+
+from utils.MDFI import MDFIEncoder, build_graph
 
 
 def shuffle_participants(cascades, rng):
@@ -41,16 +43,22 @@ class HistoryEncoder(nn.Module):
         super().__init__()
         self.fusion = getattr(args, 'history_fusion', 'fixed')
         self.weight = getattr(args, 'history_weight', 1.0)
-        # 同一用户在一条级联中只计一次。建图取完整 observed，不读取标签和时间戳。
+        # 只读完整 observed。MDFI 需要保留用户顺序和次数，旧二部图仍按级联去重。
         with open(args.cascade_path_train, encoding='utf-8') as f:
-            cascades = [set(row['observed']) - {0} for row in json.load(f)]
+            cascades = [[u for u in row['observed'] if u != 0] for row in json.load(f)]
         if any(not isinstance(u, int) or not 0 < u < args.user_num for group in cascades for u in group):
             raise ValueError('History user IDs must be in [1, user_num)')
-        if args.history_graph == 'shuffled':
-            cascades = shuffle_participants(cascades, random.Random(args.seed))
+        self.mdfi = None
+        if args.history_graph == 'mdfi':
+            matrix, degree = build_graph(cascades, args.user_num, args.mdfi_edges, args.ppmi_window)
+            self.mdfi = MDFIEncoder(len(cascades), args.dim)
+        else:
+            cascades = [set(users) for users in cascades]
+            if args.history_graph == 'shuffled':
+                cascades = shuffle_participants(cascades, random.Random(args.seed))
+            matrix, degree = participation_matrix(cascades, args.user_num)
 
         # 训练、验证和测试共用一张图。只缓存图结构，用户向量随训练更新。
-        matrix, degree = participation_matrix(cascades, args.user_num)
         self.register_buffer('matrix', matrix, persistent=False)
         self.register_buffer('degree', degree, persistent=False)
         if self.fusion != 'fixed':
@@ -63,9 +71,13 @@ class HistoryEncoder(nn.Module):
             )
 
     def forward(self, initial_user, user_ids, social):
-        # 用户 → 级联 → 用户。无历史用户和 PAD 对应全零列，保留原社交表示。
-        cascades = torch.sparse.mm(self.matrix, initial_user)
-        history = torch.sparse.mm(self.matrix.t(), cascades)[user_ids]
+        if self.mdfi is None:
+            cascades = torch.sparse.mm(self.matrix, initial_user)
+            history = torch.sparse.mm(self.matrix.t(), cascades)[user_ids]
+        else:
+            history = self.mdfi(self.matrix, initial_user)[user_ids]
+
+        # 两种编码均输出 [B, L, D]，无历史用户和 PAD 的历史项为零。
         if self.fusion == 'fixed':
             return social + self.weight * history
 

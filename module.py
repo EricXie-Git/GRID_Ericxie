@@ -11,7 +11,9 @@ class GroupAttn(nn.Module):
     def __init__(self, args):
         super(GroupAttn, self).__init__()
         self.PE = PositionEmbedding(args)
-        self.encoder = GroupTrm(input_size=args.dim, n_heads=args.n_heads, attn_dropout=args.dropout)
+        self.encoder = GroupTrm(input_size=args.dim, n_heads=args.n_heads, attn_dropout=args.dropout,
+                                strict_mask=getattr(args, 'fix_group_attention', False),
+                                diagnostics=getattr(args, 'group_diagnostics', False))
         self.drop = nn.Dropout(args.dropout)
 
     def forward(self, seq_h, pad_mask, cluster_counts):
@@ -21,8 +23,12 @@ class GroupAttn(nn.Module):
 
 
 class GroupTrm(nn.Module):
-    def __init__(self, input_size, n_heads=4, d_k=None, d_v=None, is_layer_norm=True, attn_dropout=0.1):
+    def __init__(self, input_size, n_heads=4, d_k=None, d_v=None, is_layer_norm=True, attn_dropout=0.1,
+                 strict_mask=False, diagnostics=False):
         super(GroupTrm, self).__init__()
+        self.strict_mask = strict_mask
+        self.diagnostics = diagnostics
+        self.eval_stats = None
         self.n_heads = n_heads
         self.d_k = d_k if d_k is not None else input_size // n_heads
         self.d_v = d_v if d_v is not None else input_size // n_heads
@@ -70,14 +76,28 @@ class GroupTrm(nn.Module):
                 scores_stable = torch.clamp(scores_stable, min=-20.0, max=20.0)
 
             exp_scores = torch.exp(scores_stable)
+            if self.strict_mask and attn_mask is not None:
+                # 截断分数后仍需显式置零，保证被屏蔽的键和全空行不分配权重。
+                exp_scores = exp_scores.masked_fill(attn_mask, 0)
             weighted_exp_scores = cluster_counts * exp_scores
             attn_weights = weighted_exp_scores / (weighted_exp_scores.sum(dim=-1, keepdim=True) + epsilon)
         else:
             attn_weights = F.softmax(scores, dim=-1)
 
+        if self.diagnostics and not self.training and cluster_counts is not None:
+            self.eval_stats = self.attention_stats(attn_weights, cluster_counts)
         attn_weights = self.dropout(attn_weights)
         output = torch.bmm(attn_weights, V)
         return output
+
+    @torch.no_grad()
+    def attention_stats(self, weights, counts):
+        # 按头比较各有效查询群与平均注意力分布。所有群看向同一分布时 TV 为零。
+        valid = (counts.transpose(1, 2) > 1e-6).to(weights.dtype)
+        mean = (weights * valid).sum(dim=1, keepdim=True) / valid.sum(dim=1, keepdim=True).clamp_min(1)
+        tv = ((weights - mean).abs() * valid).sum() * 0.5
+        peak = (weights.amax(dim=2, keepdim=True) * valid).sum()
+        return torch.stack((peak, tv, valid.sum()))
 
     def forward(self, Q, K, V, pad_mask, cluster_counts=None):
         bsz, q_len, _ = Q.size()
@@ -136,6 +156,7 @@ class KMeansLayer(nn.Module):
         self.max_iter = 10
         self.temperature = 1.0
         self.eps = 1e-6
+        self.fix_padding = getattr(args, 'fix_group_padding', False)
         self.deterministic_eval = getattr(args, 'deterministic_eval', False)
 
         self.max_clusters = self.cluster_num - 1
@@ -148,7 +169,7 @@ class KMeansLayer(nn.Module):
 
     @staticmethod
     def center_spacing(centers):
-        # ??????????????????????????????
+        # 每对群中心的距离只统计一次。
         bs, k, _ = centers.shape
         distances = torch.cdist(centers.double(), centers.double(), compute_mode='donot_use_mm_for_euclid_dist')
         return distances.triu(1).sum(), bs * k * (k - 1) // 2
@@ -167,6 +188,14 @@ class KMeansLayer(nn.Module):
         distances.clamp_(min=0.0, max=100.0)
         return distances
 
+    def assign(self, x, centers, mask):
+        distances = self.compute_distances(x, centers)
+        if self.fix_padding:
+            # 同一位置到所有中心的距离相等时 softmax 仍会均分，必须在其后清零。
+            return F.softmax(-distances / self.temperature, dim=-1).masked_fill(mask.unsqueeze(-1), 0)
+        distances.masked_fill_(mask.unsqueeze(-1), 1e6)
+        return F.softmax(-distances / self.temperature, dim=-1)
+
     def forward(self, x, mask, return_assignments=False):
         """
         x: (bs, seq_len, dim)
@@ -184,8 +213,8 @@ class KMeansLayer(nn.Module):
 
         num_valid_tokens = valid_positions_mask.sum(dim=1)
         diagnose = self.diagnostics and not self.training
-        if num_valid_tokens.min() == 0:
-            # ??????????????????????????
+        if not self.fix_padding and num_valid_tokens.min() == 0:
+            # 保留旧版遇到空样本时整批返回的行为。修正模式按样本处理。
             self.eval_stats = None
             clustered_x = torch.zeros(bs, self.cluster_num, dim, device=device, dtype=x.dtype)
             cluster_mask = torch.zeros(bs, self.cluster_num, device=device, dtype=torch.bool)
@@ -198,13 +227,15 @@ class KMeansLayer(nn.Module):
             centers = self.cluster_centers.unsqueeze(0).expand(bs, -1, -1).clone()
 
             if self.training or not self.deterministic_eval:
-                noise_scale = min(x.std().item() * 0.01, 0.01)
+                if self.fix_padding:
+                    valid_x = x[valid_positions_mask]
+                    noise_scale = valid_x.std(unbiased=False).clamp_max(1) * 0.01 if valid_x.numel() else 0.0
+                else:
+                    noise_scale = min(x.std().item() * 0.01, 0.01)
                 centers.add_(noise_scale * torch.randn_like(centers))
 
             for iteration in range(self.max_iter):
-                distances = self.compute_distances(x, centers)
-                distances.masked_fill_(mask.unsqueeze(-1), 1e6)
-                soft_assign = F.softmax(-distances / self.temperature, dim=-1)
+                soft_assign = self.assign(x, centers, mask)
 
                 if diagnose and iteration == 0:
                     first_conf = soft_assign.amax(dim=-1).masked_fill(mask, 0).sum()
@@ -227,13 +258,11 @@ class KMeansLayer(nn.Module):
         centers = centers + (self.cluster_centers.unsqueeze(0) -
                              self.cluster_centers.detach().unsqueeze(0))
 
-        distances = self.compute_distances(x, centers)
-        distances.masked_fill_(mask.unsqueeze(-1), 1e6)
-        soft_assign = F.softmax(-distances / self.temperature, dim=-1)
+        soft_assign = self.assign(x, centers, mask)
 
         if diagnose:
             with torch.no_grad():
-                # ????????????????????? PAD ??????
+                # 诊断只统计真实用户的最大归属概率和占用群数。
                 valid = ~mask
                 confidence, index = soft_assign.max(dim=-1)
                 confidence = confidence.masked_fill(mask, 0).sum()
@@ -256,7 +285,8 @@ class KMeansLayer(nn.Module):
 
         has_padding = mask.any(dim=1)
 
-        if has_padding.any():
+        # 修正模式保留末尾占位维度，但不为它额外计入一个成员。
+        if not self.fix_padding and has_padding.any():
             masked_x = x * valid_positions_mask.unsqueeze(-1).float()
             sum_valid_x = masked_x.sum(dim=1)
             num_valid_tokens__for_div = num_valid_tokens.unsqueeze(-1) + self.eps
