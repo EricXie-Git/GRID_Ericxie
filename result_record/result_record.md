@@ -632,3 +632,34 @@ python -u main.py "${common[@]}" --history_graph real --history_fusion degree_ga
 | 自适应门控 | +1.54% | -0.93% | +6.18% | +4.77% |
 | 历史丰富度门控 | +1.41% | -1.33% | +6.22% | +4.73% |
 
+
+
+# 20261217
+## 实验（记得改名字）
+
+先比较四组分组设置，再把 `fixes` 设为选定的开关做历史图对照。
+
+```bash
+mkdir -p result_record
+common=(--dataset twitter --gnn_type lightgcn --grouping_space euclidean
+        --group_diagnostics --selection_split val --deterministic_eval --early_stop_after_warmup)
+run_twitter_grid() {
+    local name="$1"
+    shift
+    python -u main.py "${common[@]}" "$@" 2>&1 | tee "result_record/twitter_${name}.log"
+}
+run_twitter_grid fix_off
+run_twitter_grid fix_padding --fix_group_padding
+run_twitter_grid fix_attention --fix_group_attention
+run_twitter_grid fix_both --fix_group_padding --fix_group_attention
+
+fixes=(--fix_group_padding --fix_group_attention)
+run_twitter_grid fixed_real "${fixes[@]}" --history_graph real --history_fusion fixed
+for edges in binary tfidf ppmi both; do
+    run_twitter_grid "mdfi_${edges}" "${fixes[@]}" --history_graph mdfi --mdfi_edges "$edges" --history_fusion fixed
+done
+```
+
+
+
+
